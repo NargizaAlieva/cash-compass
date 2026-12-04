@@ -1,46 +1,13 @@
 import 'package:cash_compass/features/accounts/presentation/bloc/accounts_bloc.dart';
-import 'package:cash_compass/features/accounts/domain/repositories/accounts_repository.dart';
 import 'package:cash_compass/features/analytics/presentation/bloc/analytics_bloc.dart';
-import 'package:cash_compass/features/analytics/domain/repositories/analytics_repository.dart';
-import 'package:cash_compass/features/analytics/domain/usecases/get_month_analytics.dart';
 import 'package:cash_compass/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:cash_compass/features/budgets/presentation/bloc/budgets_bloc.dart';
-import 'package:cash_compass/features/budgets/domain/repositories/budgets_repository.dart';
 import 'package:cash_compass/features/categories/presentation/bloc/categories_bloc.dart';
-import 'package:cash_compass/features/categories/domain/repositories/categories_repository.dart';
-import 'package:cash_compass/features/categories/domain/usecases/add_category.dart';
-import 'package:cash_compass/features/categories/domain/usecases/delete_category.dart';
-import 'package:cash_compass/features/categories/domain/usecases/get_categories.dart';
-import 'package:cash_compass/features/categories/domain/usecases/update_category.dart';
 import 'package:cash_compass/features/goals/presentation/bloc/goals_bloc.dart';
-import 'package:cash_compass/features/goals/domain/repositories/goals_repository.dart';
 import 'package:cash_compass/features/recurring/presentation/bloc/recurring_bloc.dart';
-import 'package:cash_compass/features/recurring/domain/repositories/recurring_repository.dart';
 import 'package:cash_compass/features/stipend/presentation/bloc/stipend_bloc.dart';
-import 'package:cash_compass/features/stipend/domain/repositories/stipend_repository.dart';
-import 'package:cash_compass/features/stipend/domain/usecases/get_stipend_allowance.dart';
 import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
-import 'package:cash_compass/features/transactions/domain/repositories/transactions_repository.dart';
-import 'package:cash_compass/features/transactions/domain/usecases/add_transaction.dart';
-import 'package:cash_compass/features/transactions/domain/usecases/delete_transaction.dart';
-import 'package:cash_compass/features/transactions/domain/usecases/get_transactions.dart';
-import 'package:cash_compass/features/transactions/domain/usecases/update_transaction.dart';
-import 'package:cash_compass/features/accounts/domain/usecases/add_account.dart';
-import 'package:cash_compass/features/accounts/domain/usecases/delete_account.dart';
-import 'package:cash_compass/features/accounts/domain/usecases/get_accounts.dart';
-import 'package:cash_compass/features/accounts/domain/usecases/update_account.dart';
-import 'package:cash_compass/features/budgets/domain/usecases/get_budgets.dart';
-import 'package:cash_compass/features/budgets/domain/usecases/remove_budget_limit.dart';
-import 'package:cash_compass/features/budgets/domain/usecases/set_budget_limit.dart';
-import 'package:cash_compass/features/recurring/domain/usecases/add_recurring_payment.dart';
-import 'package:cash_compass/features/recurring/domain/usecases/delete_recurring_payment.dart';
-import 'package:cash_compass/features/recurring/domain/usecases/get_recurring_payments.dart';
-import 'package:cash_compass/features/recurring/domain/usecases/toggle_recurring_payment.dart';
-import 'package:cash_compass/features/recurring/domain/usecases/update_recurring_payment.dart';
-import 'package:cash_compass/features/goals/domain/usecases/add_goal.dart';
-import 'package:cash_compass/features/goals/domain/usecases/delete_goal.dart';
-import 'package:cash_compass/features/goals/domain/usecases/get_goals.dart';
-import 'package:cash_compass/features/goals/domain/usecases/update_goal.dart';
+import 'package:cash_compass/injection_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -48,8 +15,9 @@ import 'package:go_router/go_router.dart';
 /// Main part of the app after login: bottom navigation with 5 tabs.
 ///
 /// GoRouter builds it around the current tab ([navigationShell]); every tab
-/// keeps its own back stack. The Blocs are created here, so after logout
-/// they are closed and the next user starts with empty data.
+/// keeps its own back stack. The Blocs come from the container ([sl]) as
+/// factories and live as long as the shell, so after logout they are closed
+/// and the next user starts with empty data.
 class MainShell extends StatelessWidget {
   const MainShell({
     super.key,
@@ -68,92 +36,33 @@ class MainShell extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (context) {
-            final repository = context.read<AccountsRepository>();
-            return AccountsBloc(
-              getAccounts: GetAccounts(repository),
-              addAccount: AddAccount(repository),
-              updateAccount: UpdateAccount(repository),
-              deleteAccount: DeleteAccount(repository),
-            )..add(const AccountsRequested());
-          },
+          create: (_) => sl<AccountsBloc>()..add(const AccountsRequested()),
         ),
         BlocProvider(
-          create: (context) {
-            final repository = context.read<CategoriesRepository>();
-            return CategoriesBloc(
-              getCategories: GetCategories(repository),
-              addCategory: AddCategory(repository),
-              updateCategory: UpdateCategory(repository),
-              deleteCategory: DeleteCategory(repository),
-            )..add(const CategoriesRequested());
-          },
+          create: (_) => sl<CategoriesBloc>()..add(const CategoriesRequested()),
         ),
         BlocProvider(
-          create: (context) {
-            final repository = context.read<TransactionsRepository>();
-            return TransactionsBloc(
-              getTransactions: GetTransactions(repository),
-              addTransaction: AddTransaction(repository),
-              updateTransaction: UpdateTransaction(repository),
-              deleteTransaction: DeleteTransaction(repository),
-            )..add(const TransactionsRequested());
-          },
+          create: (_) =>
+              sl<TransactionsBloc>()..add(const TransactionsRequested()),
         ),
         BlocProvider(
-          create: (context) {
-            final repository = context.read<BudgetsRepository>();
-            return BudgetsBloc(
-              getBudgets: GetBudgets(repository),
-              setBudgetLimit: SetBudgetLimit(repository),
-              removeBudgetLimit: RemoveBudgetLimit(repository),
-            )..add(const BudgetsRequested());
-          },
+          create: (_) => sl<BudgetsBloc>()..add(const BudgetsRequested()),
         ),
         BlocProvider(
-          create: (context) =>
-              AnalyticsBloc(
-                getMonthAnalytics: GetMonthAnalytics(
-                  context.read<AnalyticsRepository>(),
-                ),
-              )..add(const AnalyticsRequested()),
+          create: (_) => sl<AnalyticsBloc>()..add(const AnalyticsRequested()),
         ),
         BlocProvider(
-          create: (context) =>
-              StipendBloc(
-                getAllowance: GetStipendAllowance(
-                  context.read<StipendRepository>(),
-                ),
-              )..add(const StipendRequested()),
+          create: (_) => sl<StipendBloc>()..add(const StipendRequested()),
         ),
         BlocProvider(
-          create: (context) {
-            final repository = context.read<RecurringRepository>();
-            return RecurringBloc(
-              getPayments: GetRecurringPayments(repository),
-              addPayment: AddRecurringPayment(repository),
-              updatePayment: UpdateRecurringPayment(repository),
-              togglePayment: ToggleRecurringPayment(repository),
-              deletePayment: DeleteRecurringPayment(repository),
-            )..add(const RecurringRequested());
-          },
+          create: (_) => sl<RecurringBloc>()..add(const RecurringRequested()),
         ),
         BlocProvider(
-          create: (context) {
-            final repository = context.read<GoalsRepository>();
-            return GoalsBloc(
-              getGoals: GetGoals(repository),
-              addGoal: AddGoal(repository),
-              updateGoal: UpdateGoal(repository),
-              deleteGoal: DeleteGoal(repository),
-            )..add(const GoalsRequested());
-          },
+          create: (_) => sl<GoalsBloc>()..add(const GoalsRequested()),
         ),
       ],
-      
       child: MultiBlocListener(
         listeners: [
-
           BlocListener<TransactionsBloc, TransactionsState>(
             listenWhen: (previous, current) =>
                 previous.changeCount != current.changeCount,

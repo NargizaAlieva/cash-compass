@@ -216,7 +216,7 @@ all tests green and the app running.
 | 5 | Accounts, Budgets, Recurring, Goals (with `CalculateWhatIf`) | ✅ done |
 | 6 | Analytics, Stipend | ✅ done |
 | 7 | Auth (its use cases drive the router redirect) | ✅ done |
-| 8 | Dependency injection: `injection_container.dart` | ⬜ |
+| 8 | Dependency injection: `injection_container.dart` | ✅ done |
 | 9 | Layer tests, router tests and the import check | ⬜ |
 | 10 | Server: `repositories/` | ⬜ |
 | 11 | Server: `domain/` | ⬜ |
@@ -294,3 +294,18 @@ expired token is forgotten there, so the router sends the user to /login.
 feature of the app now follows the dependency rule, checked by search:
 no `domain/` imports Flutter, Dio or another layer, no `presentation/`
 imports `data/`, Dio or `ApiException`. 135 Flutter tests pass.
+
+Stage 8: the app is built in one place, `lib/injection_container.dart`, with
+`get_it`. `initDependencies()` registers, from the outside in: `TokenStorage`
+and `ApiClient`, the data sources and repositories (each under its abstract
+interface, so the rest of the app never sees an `Impl`), the use cases (all
+lazy singletons) and the Blocs (factories). `main.dart` calls it and starts
+the app; `CashCompassApp` takes `sl<AuthBloc>()` and `MainShell` takes the
+other eight Blocs with `sl<XBloc>()`, so `MultiRepositoryProvider` is gone.
+Blocs stay factories: they live as long as the shell, so after logout the next
+user starts with empty data. Two tests guard this: `test/architecture/
+dependency_rule_test.dart` reads the imports of every file in `lib/features`
+and fails if `domain/` imports another layer, Flutter or Dio, if
+`presentation/` imports `data/` or the network, or if `data/` imports
+`presentation/`; `injection_container_test.dart` builds every Bloc from the
+container. 140 Flutter tests pass.
