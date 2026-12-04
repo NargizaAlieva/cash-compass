@@ -5,13 +5,12 @@ import 'package:cash_compass/features/budgets/bloc/budgets_bloc.dart';
 import 'package:cash_compass/features/budgets/data/budget.dart';
 import 'package:cash_compass/features/budgets/ui/budget_progress.dart';
 import 'package:cash_compass/features/budgets/ui/limit_dialog.dart';
-import 'package:cash_compass/features/categories/bloc/categories_bloc.dart';
-import 'package:cash_compass/features/categories/data/category.dart';
-import 'package:cash_compass/features/categories/ui/category_form_dialog.dart';
+import 'package:cash_compass/features/categories/presentation/bloc/categories_bloc.dart';
+import 'package:cash_compass/features/categories/domain/entities/category.dart';
+import 'package:cash_compass/features/categories/presentation/widgets/category_form_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Categories in two tabs: Expenses and Income.
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key});
 
@@ -40,10 +39,12 @@ class CategoriesScreen extends StatelessWidget {
         appBar: AppBar(
           title: const Text('Categories'),
           bottom: const TabBar(
-            tabs: [Tab(text: 'Expenses'), Tab(text: 'Income')],
+            tabs: [
+              Tab(text: 'Expenses'),
+              Tab(text: 'Income'),
+            ],
           ),
         ),
-        // Builder gives a context that is below DefaultTabController
         floatingActionButton: Builder(
           builder: (context) => FloatingActionButton(
             tooltip: 'Add category',
@@ -74,9 +75,9 @@ class CategoriesScreen extends StatelessWidget {
             if (state.status == CategoriesStatus.failure && nothingLoadedYet) {
               return ErrorView(
                 message: state.errorMessage ?? 'Could not load categories',
-                onRetry: () => context
-                    .read<CategoriesBloc>()
-                    .add(const CategoriesRequested()),
+                onRetry: () => context.read<CategoriesBloc>().add(
+                  const CategoriesRequested(),
+                ),
               );
             }
 
@@ -129,8 +130,10 @@ class _CategoryTile extends StatelessWidget {
 
     switch (action) {
       case _CategoryAction.edit:
-        final result =
-            await showCategoryFormDialog(context, category: category);
+        final result = await showCategoryFormDialog(
+          context,
+          category: category,
+        );
         if (result != null) {
           categoriesBloc.add(
             CategoryUpdated(
@@ -170,7 +173,6 @@ class _CategoryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = colorFromHex(category.color);
     final isExpense = category.kind == CategoryKind.expense;
-    // Limits exist only for expense categories
     final budget = context.select(
       (BudgetsBloc bloc) =>
           isExpense ? bloc.state.forCategory(category.id) : null,

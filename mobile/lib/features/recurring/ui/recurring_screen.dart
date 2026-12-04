@@ -2,7 +2,7 @@ import 'package:cash_compass/core/ui/category_style.dart';
 import 'package:cash_compass/core/ui/error_view.dart';
 import 'package:cash_compass/core/ui/formatters.dart';
 import 'package:cash_compass/features/accounts/bloc/accounts_bloc.dart';
-import 'package:cash_compass/features/categories/bloc/categories_bloc.dart';
+import 'package:cash_compass/features/categories/presentation/bloc/categories_bloc.dart';
 import 'package:cash_compass/features/recurring/bloc/recurring_bloc.dart';
 import 'package:cash_compass/features/recurring/data/recurring_payment.dart';
 import 'package:cash_compass/features/recurring/ui/recurring_form_screen.dart';

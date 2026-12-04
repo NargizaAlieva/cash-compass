@@ -1,12 +1,10 @@
 import 'package:cash_compass/features/budgets/bloc/budgets_bloc.dart';
 import 'package:cash_compass/features/budgets/data/budget.dart';
 import 'package:cash_compass/features/budgets/ui/budget_progress.dart';
-import 'package:cash_compass/features/categories/bloc/categories_bloc.dart';
+import 'package:cash_compass/features/categories/presentation/bloc/categories_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Warning on Home when some limits are almost used up or exceeded.
-/// Shows nothing when all limits are fine.
 class BudgetAlertsCard extends StatelessWidget {
   const BudgetAlertsCard({super.key});
 
@@ -16,7 +14,6 @@ class BudgetAlertsCard extends StatelessWidget {
     final categories =
         context.select((CategoriesBloc bloc) => bloc.state.categories);
 
-    // Pair each alert with its category name (skip deleted categories)
     final rows = <(String, BudgetStatus)>[];
     for (final alert in alerts) {
       final category =

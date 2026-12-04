@@ -49,8 +49,9 @@ lib/core/
 ├── error/
 │   ├── exceptions.dart  thrown by the data layer: ServerException,
 │   │                    NetworkException, UnauthorizedException
-│   └── failures.dart    returned to the domain: ServerFailure, NetworkFailure,
-│                        UnauthorizedFailure, ValidationFailure
+│   ├── failures.dart    returned to the domain: ServerFailure, NetworkFailure,
+│   │                    UnauthorizedFailure, ValidationFailure
+│   └── guard.dart       guardApiCall(): exception → Left(failure), for RepositoryImpl
 ├── usecase/usecase.dart abstract UseCase<T, Params> and NoParams
 ├── network/             ApiClient (Dio + JWT)
 ├── storage/             TokenStorage
@@ -209,7 +210,7 @@ all tests green and the app running.
 | 0 | Rules and structure (this file) | ✅ done |
 | 1 | `core/`: errors, `UseCase`, `fpdart`, network, storage | ✅ done |
 | 2 | Navigation with GoRouter (`lib/router/`) | ✅ done |
-| 3 | Pilot feature: Categories | ⬜ |
+| 3 | Pilot feature: Categories | ✅ done |
 | 4 | Transactions | ⬜ |
 | 5 | Accounts, Budgets, Recurring, Goals (with `CalculateWhatIf`) | ⬜ |
 | 6 | Analytics, Stipend | ⬜ |
@@ -233,3 +234,27 @@ them into the matching `Failure`. 66 Flutter tests pass.
 Stage 2: GoRouter replaces `_AuthGate`, `IndexedStack` and every
 `Navigator.push(MaterialPageRoute(...))`; no screen passes Blocs by hand with
 `BlocProvider.value` any more. 73 Flutter tests pass.
+
+Stage 3: Categories is the first feature in all three layers and the
+template for the others:
+
+```
+features/categories/
+├── domain/
+│   ├── entities/category.dart                Category, CategoryKind
+│   ├── repositories/categories_repository.dart   the interface
+│   └── usecases/  get_categories, add_category, update_category,
+│                  delete_category, category_rules (name and color checks)
+├── data/
+│   ├── models/category_model.dart            fromJson + toEntity()
+│   ├── datasources/categories_remote_data_source.dart
+│   └── repositories/categories_repository_impl.dart
+└── presentation/
+    ├── bloc/      CategoriesBloc gets the four use cases
+    ├── pages/     categories_screen.dart
+    └── widgets/   category_form_dialog.dart
+```
+
+Every RepositoryImpl wraps its calls in `guardApiCall` (`core/error/guard.dart`),
+which turns an `ApiException` into `Left(failure)`. Tests per layer: use cases
+(9), model and repository (7), Bloc (5). 90 Flutter tests pass.

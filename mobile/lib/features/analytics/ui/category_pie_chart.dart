@@ -1,11 +1,10 @@
 import 'package:cash_compass/core/ui/formatters.dart';
 import 'package:cash_compass/features/analytics/data/month_analytics.dart';
 import 'package:cash_compass/features/analytics/ui/analytics_section.dart';
-import 'package:cash_compass/features/categories/data/category.dart';
+import 'package:cash_compass/features/categories/domain/entities/category.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
-/// Pie chart of expenses by category + a legend with amounts.
 class CategoryPieChart extends StatelessWidget {
   const CategoryPieChart({
     super.key,
@@ -37,7 +36,6 @@ class CategoryPieChart extends StatelessWidget {
                     value: item.amount,
                     color: categoryLook(categories, item.categoryId).color,
                     radius: 45,
-                    // Small slices stay without a label, the legend has it
                     title: item.percent >= 8 ? '${item.percent.round()}%' : '',
                     titleStyle: const TextStyle(
                       color: Colors.white,
