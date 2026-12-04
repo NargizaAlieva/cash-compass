@@ -15,8 +15,10 @@ import 'package:cash_compass/features/transactions/data/repositories/transaction
 import 'package:flutter/material.dart';
 import 'package:cash_compass/features/budgets/data/datasources/budgets_remote_data_source.dart';
 import 'package:cash_compass/features/budgets/data/repositories/budgets_repository_impl.dart';
-import 'package:cash_compass/features/analytics/data/analytics_repository.dart';
-import 'package:cash_compass/features/stipend/data/stipend_repository.dart';
+import 'package:cash_compass/features/analytics/data/datasources/analytics_remote_data_source.dart';
+import 'package:cash_compass/features/analytics/data/repositories/analytics_repository_impl.dart';
+import 'package:cash_compass/features/stipend/data/datasources/stipend_remote_data_source.dart';
+import 'package:cash_compass/features/stipend/data/repositories/stipend_repository_impl.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,8 +41,12 @@ void main() {
       budgetsRepository: BudgetsRepositoryImpl(
         BudgetsRemoteDataSourceImpl(apiClient),
       ),
-      analyticsRepository: AnalyticsRepository(apiClient),
-      stipendRepository: StipendRepository(apiClient),
+      analyticsRepository: AnalyticsRepositoryImpl(
+        AnalyticsRemoteDataSourceImpl(apiClient),
+      ),
+      stipendRepository: StipendRepositoryImpl(
+        StipendRemoteDataSourceImpl(apiClient),
+      ),
       recurringRepository: RecurringRepositoryImpl(
         RecurringRemoteDataSourceImpl(apiClient),
       ),

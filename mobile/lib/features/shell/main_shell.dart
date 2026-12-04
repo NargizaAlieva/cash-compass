@@ -1,7 +1,8 @@
 import 'package:cash_compass/features/accounts/presentation/bloc/accounts_bloc.dart';
 import 'package:cash_compass/features/accounts/domain/repositories/accounts_repository.dart';
-import 'package:cash_compass/features/analytics/bloc/analytics_bloc.dart';
-import 'package:cash_compass/features/analytics/data/analytics_repository.dart';
+import 'package:cash_compass/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:cash_compass/features/analytics/domain/repositories/analytics_repository.dart';
+import 'package:cash_compass/features/analytics/domain/usecases/get_month_analytics.dart';
 import 'package:cash_compass/features/auth/bloc/auth_bloc.dart';
 import 'package:cash_compass/features/budgets/presentation/bloc/budgets_bloc.dart';
 import 'package:cash_compass/features/budgets/domain/repositories/budgets_repository.dart';
@@ -15,8 +16,9 @@ import 'package:cash_compass/features/goals/presentation/bloc/goals_bloc.dart';
 import 'package:cash_compass/features/goals/domain/repositories/goals_repository.dart';
 import 'package:cash_compass/features/recurring/presentation/bloc/recurring_bloc.dart';
 import 'package:cash_compass/features/recurring/domain/repositories/recurring_repository.dart';
-import 'package:cash_compass/features/stipend/bloc/stipend_bloc.dart';
-import 'package:cash_compass/features/stipend/data/stipend_repository.dart';
+import 'package:cash_compass/features/stipend/presentation/bloc/stipend_bloc.dart';
+import 'package:cash_compass/features/stipend/domain/repositories/stipend_repository.dart';
+import 'package:cash_compass/features/stipend/domain/usecases/get_stipend_allowance.dart';
 import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
 import 'package:cash_compass/features/transactions/domain/repositories/transactions_repository.dart';
 import 'package:cash_compass/features/transactions/domain/usecases/add_transaction.dart';
@@ -110,13 +112,19 @@ class MainShell extends StatelessWidget {
         ),
         BlocProvider(
           create: (context) =>
-              AnalyticsBloc(context.read<AnalyticsRepository>())
-                ..add(const AnalyticsRequested()),
+              AnalyticsBloc(
+                getMonthAnalytics: GetMonthAnalytics(
+                  context.read<AnalyticsRepository>(),
+                ),
+              )..add(const AnalyticsRequested()),
         ),
         BlocProvider(
           create: (context) =>
-              StipendBloc(context.read<StipendRepository>())
-                ..add(const StipendRequested()),
+              StipendBloc(
+                getAllowance: GetStipendAllowance(
+                  context.read<StipendRepository>(),
+                ),
+              )..add(const StipendRequested()),
         ),
         BlocProvider(
           create: (context) {

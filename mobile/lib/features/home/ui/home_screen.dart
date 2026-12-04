@@ -7,7 +7,7 @@ import 'package:cash_compass/features/transactions/presentation/widgets/transact
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cash_compass/features/budgets/presentation/widgets/budget_alerts_card.dart';
-import 'package:cash_compass/features/stipend/ui/stipend_card.dart';
+import 'package:cash_compass/features/stipend/presentation/widgets/stipend_card.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cash_compass/router/app_routes.dart';
 
