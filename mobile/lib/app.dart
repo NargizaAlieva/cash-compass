@@ -1,21 +1,21 @@
 import 'package:cash_compass/features/accounts/data/accounts_repository.dart';
+import 'package:cash_compass/features/analytics/data/analytics_repository.dart';
 import 'package:cash_compass/features/auth/bloc/auth_bloc.dart';
 import 'package:cash_compass/features/auth/data/auth_repository.dart';
-import 'package:cash_compass/features/auth/ui/auth_screen.dart';
+import 'package:cash_compass/features/budgets/data/budgets_repository.dart';
 import 'package:cash_compass/features/categories/data/categories_repository.dart';
 import 'package:cash_compass/features/goals/data/goals_repository.dart';
 import 'package:cash_compass/features/recurring/data/recurring_repository.dart';
-import 'package:cash_compass/features/shell/main_shell.dart';
+import 'package:cash_compass/features/stipend/data/stipend_repository.dart';
 import 'package:cash_compass/features/transactions/data/transactions_repository.dart';
+import 'package:cash_compass/router/app_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:cash_compass/features/budgets/data/budgets_repository.dart';
-import 'package:cash_compass/features/analytics/data/analytics_repository.dart';
-import 'package:cash_compass/features/stipend/data/stipend_repository.dart';
+import 'package:go_router/go_router.dart';
 
 const _seedColor = Color(0xFF0F766E);
 
-class CashCompassApp extends StatelessWidget {
+class CashCompassApp extends StatefulWidget {
   const CashCompassApp({
     super.key,
     required this.authRepository,
@@ -40,22 +40,38 @@ class CashCompassApp extends StatelessWidget {
   final GoalsRepository goalsRepository;
 
   @override
+  State<CashCompassApp> createState() => _CashCompassAppState();
+}
+
+class _CashCompassAppState extends State<CashCompassApp> {
+  late final AuthBloc _authBloc = AuthBloc(widget.authRepository)
+    ..add(const AuthStarted());
+  late final GoRouter _router = createRouter(_authBloc);
+
+  @override
+  void dispose() {
+    _router.dispose();
+    _authBloc.close();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
       providers: [
-        RepositoryProvider.value(value: authRepository),
-        RepositoryProvider.value(value: accountsRepository),
-        RepositoryProvider.value(value: categoriesRepository),
-        RepositoryProvider.value(value: transactionsRepository),
-        RepositoryProvider.value(value: budgetsRepository),
-        RepositoryProvider.value(value: analyticsRepository),
-        RepositoryProvider.value(value: stipendRepository),
-        RepositoryProvider.value(value: recurringRepository),
-        RepositoryProvider.value(value: goalsRepository),
+        RepositoryProvider.value(value: widget.authRepository),
+        RepositoryProvider.value(value: widget.accountsRepository),
+        RepositoryProvider.value(value: widget.categoriesRepository),
+        RepositoryProvider.value(value: widget.transactionsRepository),
+        RepositoryProvider.value(value: widget.budgetsRepository),
+        RepositoryProvider.value(value: widget.analyticsRepository),
+        RepositoryProvider.value(value: widget.stipendRepository),
+        RepositoryProvider.value(value: widget.recurringRepository),
+        RepositoryProvider.value(value: widget.goalsRepository),
       ],
-      child: BlocProvider(
-        create: (_) => AuthBloc(authRepository)..add(const AuthStarted()),
-        child: MaterialApp(
+      child: BlocProvider.value(
+        value: _authBloc,
+        child: MaterialApp.router(
           title: 'CashCompass',
           debugShowCheckedModeBanner: false,
           theme: ThemeData(colorSchemeSeed: _seedColor),
@@ -63,28 +79,9 @@ class CashCompassApp extends StatelessWidget {
             colorSchemeSeed: _seedColor,
             brightness: Brightness.dark,
           ),
-          home: const _AuthGate(),
+          routerConfig: _router,
         ),
       ),
-    );
-  }
-}
-
-/// Shows the right screen depending on the auth status.
-class _AuthGate extends StatelessWidget {
-  const _AuthGate();
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<AuthBloc, AuthState>(
-      buildWhen: (previous, current) => previous.status != current.status,
-      builder: (context, state) => switch (state.status) {
-        AuthStatus.unknown => const Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        ),
-        AuthStatus.authenticated => const MainShell(),
-        AuthStatus.unauthenticated => const AuthScreen(),
-      },
     );
   }
 }

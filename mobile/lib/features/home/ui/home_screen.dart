@@ -7,31 +7,21 @@ import 'package:cash_compass/features/transactions/ui/transaction_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cash_compass/features/budgets/ui/budget_alerts_card.dart';
-import 'package:cash_compass/features/accounts/ui/accounts_screen.dart';
 import 'package:cash_compass/features/stipend/ui/stipend_card.dart';
+import 'package:go_router/go_router.dart';
+import 'package:cash_compass/router/app_routes.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  
-  /// Accounts open as a separate screen. The new screen is outside
-  /// MainShell, so we pass the existing AccountsBloc to it.
-  void _openAccounts(BuildContext context) {
-    final accountsBloc = context.read<AccountsBloc>();
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => BlocProvider.value(
-          value: accountsBloc,
-          child: const AccountsScreen(),
-        ),
-      ),
-    );
-  }
+  void _openAccounts(BuildContext context) => context.go(AppRoutes.accounts);
 
   @override
   Widget build(BuildContext context) {
     final name = context.select((AuthBloc bloc) => bloc.state.user?.name);
-    final total = context.select((AccountsBloc bloc) => bloc.state.totalBalance);
+    final total = context.select(
+      (AccountsBloc bloc) => bloc.state.totalBalance,
+    );
     final recent = context.select(
       (TransactionsBloc bloc) => bloc.state.transactions.take(5).toList(),
     );
@@ -49,12 +39,10 @@ class HomeScreen extends StatelessWidget {
         children: [
           Text('Hello, ${name ?? ''}!', style: theme.textTheme.headlineSmall),
           const SizedBox(height: 16),
-          // The main feature: daily budget until the next stipend
           const StipendCard(),
           const SizedBox(height: 8),
-                    TotalBalanceCard(total: total, onTap: () => _openAccounts(context)),
+          TotalBalanceCard(total: total, onTap: () => _openAccounts(context)),
           const SizedBox(height: 8),
-          // Shows nothing when all limits are fine
           const BudgetAlertsCard(),
           const SizedBox(height: 16),
           Text('Recent transactions', style: theme.textTheme.titleMedium),

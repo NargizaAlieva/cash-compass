@@ -5,8 +5,8 @@ import 'package:cash_compass/features/accounts/data/account.dart';
 import 'package:cash_compass/features/categories/data/category.dart';
 import 'package:cash_compass/features/transactions/data/transaction.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
-/// What the form returns: a draft to save, or a request to delete.
 class TransactionFormResult {
   const TransactionFormResult.save(TransactionDraft this.draft)
     : delete = false;
@@ -17,10 +17,6 @@ class TransactionFormResult {
   final bool delete;
 }
 
-/// Full-screen form to add or edit a transaction.
-///
-/// It gets accounts and categories as parameters and returns the result
-/// with Navigator.pop. It does not talk to Blocs itself.
 class TransactionFormScreen extends StatefulWidget {
   const TransactionFormScreen({
     super.key,
@@ -32,7 +28,6 @@ class TransactionFormScreen extends StatefulWidget {
   final List<Account> accounts;
   final List<Category> categories;
 
-  /// null = new transaction, otherwise we edit this one.
   final Transaction? transaction;
 
   @override
@@ -58,7 +53,6 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
 
   bool get _isEdit => _old != null;
 
-  /// 2500.0 -> "2500", 99.5 -> "99.5"
   static String _amountToText(double amount) => amount == amount.roundToDouble()
       ? amount.toInt().toString()
       : amount.toString();
@@ -73,7 +67,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
   void _changeKind(TransactionKind kind) {
     setState(() {
       _kind = kind;
-      _categoryId = null; // expense and income categories are different
+      _categoryId = null;
       _showCategoryError = false;
       if (kind != TransactionKind.expense) {
         _isImpulsive = false;
@@ -105,7 +99,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     if (!mounted) {
       return;
     }
-    Navigator.pop(context, const TransactionFormResult.delete());
+    context.pop(const TransactionFormResult.delete());
   }
 
   void _save() {
@@ -127,7 +121,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
       note: _noteController.text.trim(),
       isImpulsive: _kind == TransactionKind.expense && _isImpulsive,
     );
-    Navigator.pop(context, TransactionFormResult.save(draft));
+    context.pop(TransactionFormResult.save(draft));
   }
 
   @override

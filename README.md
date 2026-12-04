@@ -80,6 +80,10 @@ flowchart LR
 - **Screens** only show states and send events. They never call the network.
 - **Blocs** hold the logic of the app and never know about HTTP.
 - **Repositories** turn JSON into Dart models.
+- **Navigation is GoRouter.** All paths are in `lib/router/`: the five tabs are a
+  `StatefulShellRoute` (each tab keeps its own history), forms are routes with an id
+  such as `/history/transaction/42`, and a redirect that listens to `AuthBloc` sends the
+  user to `/login` or `/home` when they log out or in.
 - **Blocs talk through listeners.** When `TransactionsBloc` saves a change, a listener in
   `MainShell` asks `AccountsBloc`, `BudgetsBloc`, `AnalyticsBloc`, `StipendBloc` and `GoalsBloc`
   to reload. A change of a regular payment reloads transactions and balances the same way.
@@ -97,7 +101,7 @@ The rules, the folder structure, the error handling and the progress of each sta
 
 | Part | Tools |
 |---|---|
-| Mobile | Flutter, `flutter_bloc`, `equatable`, `dio`, `flutter_secure_storage`, `fl_chart`, `intl` |
+| Mobile | Flutter, `flutter_bloc`, `go_router`, `fpdart`, `equatable`, `dio`, `flutter_secure_storage`, `fl_chart`, `intl` |
 | Mobile tests | `flutter_test`, `bloc_test`, `mocktail` |
 | Server | Python 3.13, FastAPI, SQLAlchemy 2, Pydantic, PyJWT, bcrypt |
 | Database | SQLite locally, PostgreSQL in production, Alembic migrations |
@@ -110,6 +114,7 @@ The rules, the folder structure, the error handling and the progress of each sta
 cash-compass/
 ├── mobile/                  Flutter app
 │   ├── lib/
+│   │   ├── router/          GoRouter: all paths, tabs, login redirect
 │   │   ├── core/            error/ (exceptions, failures), usecase/, network/ (API client),
 │   │   │                    storage/ (token), ui/ (shared widgets), config
 │   │   └── features/        one folder per feature: data / bloc / ui
