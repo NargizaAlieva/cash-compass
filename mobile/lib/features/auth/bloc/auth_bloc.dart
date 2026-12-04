@@ -1,4 +1,4 @@
-import 'package:cash_compass/core/api/api_exception.dart';
+import 'package:cash_compass/core/error/exceptions.dart';
 import 'package:cash_compass/features/auth/bloc/auth_event.dart';
 import 'package:cash_compass/features/auth/bloc/auth_state.dart';
 import 'package:cash_compass/features/auth/data/auth_repository.dart';
@@ -85,7 +85,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
       emit(AuthState.authenticated(updated));
     } on ApiException catch (error) {
-      // Stay logged in, just show the error
       emit(AuthState.authenticated(user, errorMessage: error.message));
     }
   }

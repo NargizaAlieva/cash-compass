@@ -1,4 +1,4 @@
-import 'package:cash_compass/core/api/api_exception.dart';
+import 'package:cash_compass/core/error/exceptions.dart';
 import 'package:cash_compass/features/stipend/bloc/stipend_event.dart';
 import 'package:cash_compass/features/stipend/bloc/stipend_state.dart';
 import 'package:cash_compass/features/stipend/data/stipend_repository.dart';

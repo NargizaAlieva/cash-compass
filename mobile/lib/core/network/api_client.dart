@@ -1,4 +1,4 @@
-import 'package:cash_compass/core/api/api_exception.dart';
+import 'package:cash_compass/core/error/exceptions.dart';
 import 'package:cash_compass/core/config.dart';
 import 'package:cash_compass/core/storage/token_storage.dart';
 import 'package:dio/dio.dart';
@@ -13,8 +13,6 @@ class ApiClient {
           BaseOptions(
             baseUrl: AppConfig.baseUrl,
             connectTimeout: const Duration(seconds: 30),
-            // A free server on Render sleeps when nobody uses it and needs
-            // up to a minute to wake up, so we wait longer than usual
             receiveTimeout: const Duration(seconds: 60),
             contentType: 'application/json',
           ),

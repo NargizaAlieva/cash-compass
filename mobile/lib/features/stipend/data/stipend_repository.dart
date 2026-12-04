@@ -1,4 +1,4 @@
-import 'package:cash_compass/core/api/api_client.dart';
+import 'package:cash_compass/core/network/api_client.dart';
 import 'package:cash_compass/features/stipend/data/stipend_allowance.dart';
 
 class StipendRepository {

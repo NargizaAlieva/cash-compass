@@ -1,5 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:cash_compass/core/api/api_exception.dart';
+import 'package:cash_compass/core/error/exceptions.dart';
 import 'package:cash_compass/features/analytics/bloc/analytics_bloc.dart';
 import 'package:cash_compass/features/analytics/data/analytics_repository.dart';
 import 'package:cash_compass/features/analytics/data/month_analytics.dart';
@@ -8,7 +8,6 @@ import 'package:mocktail/mocktail.dart';
 
 class MockAnalyticsRepository extends Mock implements AnalyticsRepository {}
 
-/// The same JSON the server sends.
 Map<String, dynamic> serverJson(String month) => {
       'month': month,
       'income': 45000,
@@ -104,7 +103,6 @@ void main() {
     ),
     act: (bloc) => bloc.add(const AnalyticsMonthShifted(-1)),
     expect: () => [
-      // Old data stays until the new month arrives, the screen hides it
       AnalyticsState(
         month: DateTime(2026, 10),
         status: AnalyticsStatus.success,

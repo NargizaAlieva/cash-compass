@@ -1,4 +1,4 @@
-import 'package:cash_compass/core/api/api_exception.dart';
+import 'package:cash_compass/core/error/exceptions.dart';
 import 'package:cash_compass/features/budgets/bloc/budgets_event.dart';
 import 'package:cash_compass/features/budgets/bloc/budgets_state.dart';
 import 'package:cash_compass/features/budgets/data/budgets_repository.dart';
@@ -34,12 +34,11 @@ class BudgetsBloc extends Bloc<BudgetsEvent, BudgetsState> {
     await _load(emit);
   }
 
-  /// Sends a change to the server, then reloads the limits.
   Future<void> _changeAndReload(
     Emitter<BudgetsState> emit,
     Future<void> Function() change,
   ) async {
-    emit(state.copyWith()); // clears the previous error
+    emit(state.copyWith());
     try {
       await change();
     } on ApiException catch (error) {

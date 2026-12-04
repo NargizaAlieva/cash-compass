@@ -1,4 +1,4 @@
-import 'package:cash_compass/core/api/api_client.dart';
+import 'package:cash_compass/core/network/api_client.dart';
 import 'package:cash_compass/features/recurring/data/recurring_payment.dart';
 
 class RecurringRepository {
@@ -17,7 +17,6 @@ class RecurringRepository {
   Future<void> update(int id, RecurringDraft draft) =>
       _api.put('/recurring/$id', data: draft.toJson());
 
-  /// Pause (false) or resume (true) a payment.
   Future<void> setActive(int id, {required bool isActive}) =>
       _api.put('/recurring/$id', data: {'is_active': isActive});
 

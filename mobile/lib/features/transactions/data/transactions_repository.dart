@@ -1,4 +1,4 @@
-import 'package:cash_compass/core/api/api_client.dart';
+import 'package:cash_compass/core/network/api_client.dart';
 import 'package:cash_compass/features/transactions/data/transaction.dart';
 
 class TransactionsRepository {
@@ -6,7 +6,6 @@ class TransactionsRepository {
 
   final ApiClient _api;
 
-  /// Newest first. For now we load the last [limit] transactions.
   Future<List<Transaction>> fetchTransactions({int limit = 200}) async {
     final data =
         await _api.get('/transactions', query: {'limit': limit}) as List<dynamic>;

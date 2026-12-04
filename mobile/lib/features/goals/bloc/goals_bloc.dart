@@ -1,4 +1,4 @@
-import 'package:cash_compass/core/api/api_exception.dart';
+import 'package:cash_compass/core/error/exceptions.dart';
 import 'package:cash_compass/features/goals/bloc/goals_event.dart';
 import 'package:cash_compass/features/goals/bloc/goals_state.dart';
 import 'package:cash_compass/features/goals/data/goals_repository.dart';
@@ -35,7 +35,7 @@ class GoalsBloc extends Bloc<GoalsEvent, GoalsState> {
     Emitter<GoalsState> emit,
     Future<void> Function() change,
   ) async {
-    emit(state.copyWith()); // clears the previous error
+    emit(state.copyWith());
     try {
       await change();
     } on ApiException catch (error) {
