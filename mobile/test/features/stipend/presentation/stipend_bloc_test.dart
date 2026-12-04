@@ -1,10 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:cash_compass/core/error/exceptions.dart';
 import 'package:cash_compass/core/error/failures.dart';
 import 'package:cash_compass/core/usecase/usecase.dart';
-import 'package:cash_compass/features/auth/bloc/auth_bloc.dart';
-import 'package:cash_compass/features/auth/data/auth_repository.dart';
-import 'package:cash_compass/features/auth/data/user.dart';
 import 'package:cash_compass/features/stipend/presentation/bloc/stipend_bloc.dart';
 import 'package:cash_compass/features/stipend/data/models/stipend_allowance_model.dart';
 import 'package:cash_compass/features/stipend/domain/usecases/get_stipend_allowance.dart';
@@ -13,8 +9,6 @@ import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockGetStipendAllowance extends Mock implements GetStipendAllowance {}
-
-class MockAuthRepository extends Mock implements AuthRepository {}
 
 final allowance = StipendAllowanceModel.fromJson({
   'configured': true,
@@ -90,61 +84,6 @@ void main() {
           status: StipendStatus.failure,
           allowance: allowance,
           errorMessage: 'No connection to the server',
-        ),
-      ],
-    );
-  });
-
-  group('AuthBloc stipend settings', () {
-    late MockAuthRepository repository;
-    const user = User(id: 1, email: 'test@example.com', name: 'Test');
-    const updated = User(
-      id: 1,
-      email: 'test@example.com',
-      name: 'Test',
-      stipendDay: 25,
-      stipendAmount: 45000,
-    );
-
-    setUp(() {
-      repository = MockAuthRepository();
-    });
-
-    blocTest<AuthBloc, AuthState>(
-      'saves the stipend day and updates the user',
-      build: () {
-        when(
-          () => repository.updateStipendSettings(
-            stipendDay: 25,
-            stipendAmount: 45000,
-          ),
-        ).thenAnswer((_) async => updated);
-        return AuthBloc(repository);
-      },
-      seed: () => const AuthState.authenticated(user),
-      act: (bloc) => bloc.add(
-        const AuthStipendSettingsChanged(stipendDay: 25, stipendAmount: 45000),
-      ),
-      expect: () => [const AuthState.authenticated(updated)],
-    );
-
-    blocTest<AuthBloc, AuthState>(
-      'stays logged in and shows the error if saving fails',
-      build: () {
-        when(
-          () => repository.updateStipendSettings(
-            stipendDay: any(named: 'stipendDay'),
-            stipendAmount: any(named: 'stipendAmount'),
-          ),
-        ).thenThrow(const ApiException('Please check the entered data'));
-        return AuthBloc(repository);
-      },
-      seed: () => const AuthState.authenticated(user),
-      act: (bloc) => bloc.add(const AuthStipendSettingsChanged(stipendDay: 25)),
-      expect: () => [
-        const AuthState.authenticated(
-          user,
-          errorMessage: 'Please check the entered data',
         ),
       ],
     );

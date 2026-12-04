@@ -1,6 +1,6 @@
 import 'package:cash_compass/core/ui/confirm_dialog.dart';
 import 'package:cash_compass/core/ui/formatters.dart';
-import 'package:cash_compass/features/auth/bloc/auth_bloc.dart';
+import 'package:cash_compass/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:cash_compass/features/goals/presentation/pages/goals_screen.dart';
 import 'package:cash_compass/features/recurring/presentation/pages/recurring_screen.dart';
 import 'package:cash_compass/features/stipend/presentation/widgets/stipend_settings_dialog.dart';

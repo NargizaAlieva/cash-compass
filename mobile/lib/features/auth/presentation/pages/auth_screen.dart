@@ -1,8 +1,7 @@
-import 'package:cash_compass/features/auth/bloc/auth_bloc.dart';
+import 'package:cash_compass/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Login and sign up on one screen with a switch between them.
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
 
@@ -56,7 +55,6 @@ class _AuthScreenState extends State<AuthScreen> {
 
     return Scaffold(
       body: BlocListener<AuthBloc, AuthState>(
-        // Show a message every time a new error comes
         listenWhen: (previous, current) =>
             current.errorMessage != null &&
             previous.errorMessage != current.errorMessage,

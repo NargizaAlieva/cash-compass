@@ -1,7 +1,12 @@
 import 'package:cash_compass/features/accounts/domain/repositories/accounts_repository.dart';
 import 'package:cash_compass/features/analytics/domain/repositories/analytics_repository.dart';
-import 'package:cash_compass/features/auth/bloc/auth_bloc.dart';
-import 'package:cash_compass/features/auth/data/auth_repository.dart';
+import 'package:cash_compass/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:cash_compass/features/auth/domain/repositories/auth_repository.dart';
+import 'package:cash_compass/features/auth/domain/usecases/login.dart';
+import 'package:cash_compass/features/auth/domain/usecases/logout.dart';
+import 'package:cash_compass/features/auth/domain/usecases/register.dart';
+import 'package:cash_compass/features/auth/domain/usecases/restore_session.dart';
+import 'package:cash_compass/features/auth/domain/usecases/update_stipend_settings.dart';
 import 'package:cash_compass/features/budgets/domain/repositories/budgets_repository.dart';
 import 'package:cash_compass/features/categories/domain/repositories/categories_repository.dart';
 import 'package:cash_compass/features/goals/domain/repositories/goals_repository.dart';
@@ -44,8 +49,13 @@ class CashCompassApp extends StatefulWidget {
 }
 
 class _CashCompassAppState extends State<CashCompassApp> {
-  late final AuthBloc _authBloc = AuthBloc(widget.authRepository)
-    ..add(const AuthStarted());
+  late final AuthBloc _authBloc = AuthBloc(
+    login: Login(widget.authRepository),
+    register: Register(widget.authRepository),
+    restoreSession: RestoreSession(widget.authRepository),
+    logout: Logout(widget.authRepository),
+    updateStipendSettings: UpdateStipendSettings(widget.authRepository),
+  )..add(const AuthStarted());
   late final GoRouter _router = createRouter(_authBloc);
 
   @override

@@ -1,6 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:cash_compass/features/auth/bloc/auth_bloc.dart';
-import 'package:cash_compass/features/auth/ui/auth_screen.dart';
+import 'package:cash_compass/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:cash_compass/features/auth/presentation/pages/auth_screen.dart';
 import 'package:cash_compass/router/app_router.dart';
 import 'package:cash_compass/router/app_routes.dart';
 import 'package:flutter/material.dart';

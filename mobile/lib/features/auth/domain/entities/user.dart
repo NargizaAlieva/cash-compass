@@ -9,14 +9,6 @@ class User extends Equatable {
     this.stipendAmount,
   });
 
-  factory User.fromJson(Map<String, dynamic> json) => User(
-        id: json['id'] as int,
-        email: json['email'] as String,
-        name: json['name'] as String,
-        stipendDay: json['stipend_day'] as int?,
-        stipendAmount: (json['stipend_amount'] as num?)?.toDouble(),
-      );
-
   final int id;
   final String email;
   final String name;

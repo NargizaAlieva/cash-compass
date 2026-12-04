@@ -1,4 +1,4 @@
-import 'package:cash_compass/features/auth/data/user.dart';
+import 'package:cash_compass/features/auth/domain/entities/user.dart';
 import 'package:equatable/equatable.dart';
 
 enum AuthStatus { unknown, authenticated, unauthenticated }
@@ -11,7 +11,6 @@ class AuthState extends Equatable {
     this.errorMessage,
   });
 
-  /// App just started, session is not checked yet.
   const AuthState.unknown() : this._(status: AuthStatus.unknown);
 
   const AuthState.authenticated(User user, {String? errorMessage})
@@ -33,7 +32,6 @@ class AuthState extends Equatable {
   final AuthStatus status;
   final User? user;
 
-  /// Login or register request is in progress.
   final bool isSubmitting;
   final String? errorMessage;
 
