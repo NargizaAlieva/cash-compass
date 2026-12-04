@@ -1,4 +1,4 @@
-import 'package:cash_compass/features/transactions/data/transaction.dart';
+import 'package:cash_compass/features/transactions/domain/entities/transaction.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class TransactionsEvent extends Equatable {
@@ -8,12 +8,10 @@ sealed class TransactionsEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Load (or reload) transactions from the server.
 final class TransactionsRequested extends TransactionsEvent {
   const TransactionsRequested();
 }
 
-/// Show only one kind (expenses, income, transfers), or all if [kind] is null.
 final class TransactionsFilterChanged extends TransactionsEvent {
   const TransactionsFilterChanged(this.kind);
 

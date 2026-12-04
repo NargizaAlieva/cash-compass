@@ -1,9 +1,9 @@
 import 'package:cash_compass/core/ui/error_view.dart';
 import 'package:cash_compass/core/ui/formatters.dart';
-import 'package:cash_compass/features/transactions/bloc/transactions_bloc.dart';
-import 'package:cash_compass/features/transactions/data/transaction.dart';
-import 'package:cash_compass/features/transactions/ui/open_transaction_form.dart';
-import 'package:cash_compass/features/transactions/ui/transaction_tile.dart';
+import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
+import 'package:cash_compass/features/transactions/domain/entities/transaction.dart';
+import 'package:cash_compass/features/transactions/presentation/pages/open_transaction_form.dart';
+import 'package:cash_compass/features/transactions/presentation/widgets/transaction_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -67,7 +67,6 @@ class TransactionsScreen extends StatelessWidget {
   }
 }
 
-/// Chips: All / Expenses / Income / Transfers.
 class _KindFilter extends StatelessWidget {
   const _KindFilter({required this.selected});
 
@@ -104,7 +103,6 @@ class _KindFilter extends StatelessWidget {
   }
 }
 
-/// List with a header for every day: "Today", "Yesterday", "10 Nov".
 class _GroupedByDay extends StatelessWidget {
   const _GroupedByDay({required this.transactions});
 
@@ -116,7 +114,6 @@ class _GroupedByDay extends StatelessWidget {
     final children = <Widget>[];
     DateTime? currentDay;
 
-    // Transactions come newest first, so the same days are next to each other
     for (final transaction in transactions) {
       if (transaction.date != currentDay) {
         currentDay = transaction.date;

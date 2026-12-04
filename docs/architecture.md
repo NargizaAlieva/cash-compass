@@ -211,7 +211,7 @@ all tests green and the app running.
 | 1 | `core/`: errors, `UseCase`, `fpdart`, network, storage | ✅ done |
 | 2 | Navigation with GoRouter (`lib/router/`) | ✅ done |
 | 3 | Pilot feature: Categories | ✅ done |
-| 4 | Transactions | ⬜ |
+| 4 | Transactions | ✅ done |
 | 5 | Accounts, Budgets, Recurring, Goals (with `CalculateWhatIf`) | ⬜ |
 | 6 | Analytics, Stipend | ⬜ |
 | 7 | Auth (its use cases drive the router redirect) | ⬜ |
@@ -258,3 +258,11 @@ features/categories/
 Every RepositoryImpl wraps its calls in `guardApiCall` (`core/error/guard.dart`),
 which turns an `ApiException` into `Left(failure)`. Tests per layer: use cases
 (9), model and repository (7), Bloc (5). 90 Flutter tests pass.
+
+Stage 4: Transactions follows the same template. The rules of a transaction
+live in `domain/usecases/transaction_rules.dart` (`checkTransaction`): the
+amount is above 0, a transfer goes to another account and has no category,
+income and expenses need a category, only an expense can be impulsive, the
+note is trimmed. `AddTransaction` and `UpdateTransaction` save only a checked
+draft, so a broken rule never reaches the server. `TransactionsBloc` still
+counts changes (`changeCount`) for the other Blocs. 104 Flutter tests pass.
