@@ -1,10 +1,10 @@
 import 'package:cash_compass/core/ui/category_style.dart';
 import 'package:cash_compass/core/ui/confirm_dialog.dart';
 import 'package:cash_compass/core/ui/error_view.dart';
-import 'package:cash_compass/features/budgets/bloc/budgets_bloc.dart';
-import 'package:cash_compass/features/budgets/data/budget.dart';
-import 'package:cash_compass/features/budgets/ui/budget_progress.dart';
-import 'package:cash_compass/features/budgets/ui/limit_dialog.dart';
+import 'package:cash_compass/features/budgets/presentation/bloc/budgets_bloc.dart';
+import 'package:cash_compass/features/budgets/domain/entities/budget.dart';
+import 'package:cash_compass/features/budgets/presentation/widgets/budget_progress.dart';
+import 'package:cash_compass/features/budgets/presentation/widgets/limit_dialog.dart';
 import 'package:cash_compass/features/categories/presentation/bloc/categories_bloc.dart';
 import 'package:cash_compass/features/categories/domain/entities/category.dart';
 import 'package:cash_compass/features/categories/presentation/widgets/category_form_dialog.dart';

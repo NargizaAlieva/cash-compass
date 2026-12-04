@@ -1,4 +1,4 @@
-import 'package:cash_compass/features/accounts/bloc/accounts_bloc.dart';
+import 'package:cash_compass/features/accounts/presentation/bloc/accounts_bloc.dart';
 import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
 import 'package:cash_compass/features/transactions/domain/entities/transaction.dart';
 import 'package:cash_compass/features/transactions/presentation/pages/transaction_form_screen.dart';

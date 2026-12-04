@@ -1,18 +1,18 @@
 import 'dart:async';
 
-import 'package:cash_compass/features/accounts/bloc/accounts_bloc.dart';
-import 'package:cash_compass/features/accounts/ui/accounts_screen.dart';
+import 'package:cash_compass/features/accounts/presentation/bloc/accounts_bloc.dart';
+import 'package:cash_compass/features/accounts/presentation/pages/accounts_screen.dart';
 import 'package:cash_compass/features/analytics/ui/analytics_screen.dart';
 import 'package:cash_compass/features/auth/bloc/auth_bloc.dart';
 import 'package:cash_compass/features/auth/ui/auth_screen.dart';
 import 'package:cash_compass/features/categories/presentation/bloc/categories_bloc.dart';
 import 'package:cash_compass/features/categories/presentation/pages/categories_screen.dart';
-import 'package:cash_compass/features/goals/ui/goals_screen.dart';
+import 'package:cash_compass/features/goals/presentation/pages/goals_screen.dart';
 import 'package:cash_compass/features/home/ui/home_screen.dart';
 import 'package:cash_compass/features/profile/ui/profile_screen.dart';
-import 'package:cash_compass/features/recurring/bloc/recurring_bloc.dart';
-import 'package:cash_compass/features/recurring/ui/recurring_form_screen.dart';
-import 'package:cash_compass/features/recurring/ui/recurring_screen.dart';
+import 'package:cash_compass/features/recurring/presentation/bloc/recurring_bloc.dart';
+import 'package:cash_compass/features/recurring/presentation/pages/recurring_form_screen.dart';
+import 'package:cash_compass/features/recurring/presentation/pages/recurring_screen.dart';
 import 'package:cash_compass/features/shell/main_shell.dart';
 import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
 import 'package:cash_compass/features/transactions/presentation/pages/transaction_form_screen.dart';

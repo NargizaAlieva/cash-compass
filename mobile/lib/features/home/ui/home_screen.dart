@@ -1,12 +1,12 @@
-import 'package:cash_compass/features/accounts/bloc/accounts_bloc.dart';
-import 'package:cash_compass/features/accounts/ui/total_balance_card.dart';
+import 'package:cash_compass/features/accounts/presentation/bloc/accounts_bloc.dart';
+import 'package:cash_compass/features/accounts/presentation/widgets/total_balance_card.dart';
 import 'package:cash_compass/features/auth/bloc/auth_bloc.dart';
 import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
 import 'package:cash_compass/features/transactions/presentation/pages/open_transaction_form.dart';
 import 'package:cash_compass/features/transactions/presentation/widgets/transaction_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:cash_compass/features/budgets/ui/budget_alerts_card.dart';
+import 'package:cash_compass/features/budgets/presentation/widgets/budget_alerts_card.dart';
 import 'package:cash_compass/features/stipend/ui/stipend_card.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cash_compass/router/app_routes.dart';

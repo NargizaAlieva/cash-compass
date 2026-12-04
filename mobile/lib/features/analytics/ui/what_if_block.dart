@@ -2,8 +2,8 @@ import 'package:cash_compass/core/ui/formatters.dart';
 import 'package:cash_compass/features/analytics/data/month_analytics.dart';
 import 'package:cash_compass/features/analytics/ui/analytics_section.dart';
 import 'package:cash_compass/features/categories/domain/entities/category.dart';
-import 'package:cash_compass/features/goals/bloc/goals_bloc.dart';
-import 'package:cash_compass/features/goals/data/goal.dart';
+import 'package:cash_compass/features/goals/presentation/bloc/goals_bloc.dart';
+import 'package:cash_compass/features/goals/domain/usecases/calculate_what_if.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -35,23 +35,27 @@ class _WhatIfBlockState extends State<WhatIfBlock> {
     }
     final selected =
         items.where((c) => c.categoryId == _categoryId).firstOrNull ?? items.first;
-    final monthlyCut = selected.amount * _percent / 100;
-
     final goals = context.select((GoalsBloc bloc) => bloc.state.goals);
     final saving = context.select((GoalsBloc bloc) => bloc.state.monthlySaving);
-    final goal = goals.where((g) => !g.achieved).firstOrNull;
+    
+    final result = const CalculateWhatIf()(
+      WhatIfParams(
+        monthlySpending: selected.amount,
+        percent: _percent,
+        goals: goals,
+        monthlySaving: saving,
+      ),
+    );
     final theme = Theme.of(context);
 
+    final goal = result.goal;
+    final sooner = result.monthsSooner;
     String? goalText;
-    if (goal != null) {
-      final now = monthsToCollect(goal.remaining, saving);
-      final after = monthsToCollect(goal.remaining, saving + monthlyCut);
-      if (after != null && now == null) {
-        goalText = '"${goal.name}" would be reached in $after months';
-      } else if (after != null && now != null && after < now) {
-        goalText = '"${goal.name}" ${now - after} months sooner '
-            '($after instead of $now)';
-      }
+    if (goal != null && result.reachableOnlyThisWay) {
+      goalText = '"${goal.name}" would be reached in ${result.monthsAfter} months';
+    } else if (goal != null && sooner != null) {
+      goalText = '"${goal.name}" $sooner months sooner '
+          '(${result.monthsAfter} instead of ${result.monthsNow})';
     }
 
     return Column(
@@ -88,8 +92,8 @@ class _WhatIfBlockState extends State<WhatIfBlock> {
           ],
         ),
         Text(
-          '+${formatMoney(monthlyCut.roundToDouble())} a month · '
-          '+${formatMoney((monthlyCut * 12).roundToDouble())} a year',
+          '+${formatMoney(result.monthlyCut.roundToDouble())} a month · '
+          '+${formatMoney(result.yearlyCut.roundToDouble())} a year',
           style: theme.textTheme.titleMedium,
         ),
         if (goalText != null) ...[

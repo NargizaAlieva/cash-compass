@@ -52,6 +52,7 @@ lib/core/
 │   ├── failures.dart    returned to the domain: ServerFailure, NetworkFailure,
 │   │                    UnauthorizedFailure, ValidationFailure
 │   └── guard.dart       guardApiCall(): exception → Left(failure), for RepositoryImpl
+├── domain/rules.dart    checkName(), checkPositiveAmount(): rules of several features
 ├── usecase/usecase.dart abstract UseCase<T, Params> and NoParams
 ├── network/             ApiClient (Dio + JWT)
 ├── storage/             TokenStorage
@@ -212,7 +213,7 @@ all tests green and the app running.
 | 2 | Navigation with GoRouter (`lib/router/`) | ✅ done |
 | 3 | Pilot feature: Categories | ✅ done |
 | 4 | Transactions | ✅ done |
-| 5 | Accounts, Budgets, Recurring, Goals (with `CalculateWhatIf`) | ⬜ |
+| 5 | Accounts, Budgets, Recurring, Goals (with `CalculateWhatIf`) | ✅ done |
 | 6 | Analytics, Stipend | ⬜ |
 | 7 | Auth (its use cases drive the router redirect) | ⬜ |
 | 8 | Dependency injection: `injection_container.dart` | ⬜ |
@@ -266,3 +267,12 @@ income and expenses need a category, only an expense can be impulsive, the
 note is trimmed. `AddTransaction` and `UpdateTransaction` save only a checked
 draft, so a broken rule never reaches the server. `TransactionsBloc` still
 counts changes (`changeCount`) for the other Blocs. 104 Flutter tests pass.
+
+Stage 5: Accounts, Budgets, Recurring and Goals follow the same template.
+Rules shared by several features (a name of 1-50 characters, an amount above
+0) are in `core/domain/rules.dart`. The "what if" math left the analytics
+widget: `goals/domain/usecases/calculate_what_if.dart` (`CalculateWhatIf`)
+returns how much is kept a month and a year and how many months sooner the
+first open goal is reached. It is a pure calculation that cannot fail, so it
+answers at once, without `Future` and `Either`, and the slider stays instant;
+the analytics screen only shows its result. 121 Flutter tests pass.
