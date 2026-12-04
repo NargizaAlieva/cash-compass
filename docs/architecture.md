@@ -215,7 +215,7 @@ all tests green and the app running.
 | 4 | Transactions | ✅ done |
 | 5 | Accounts, Budgets, Recurring, Goals (with `CalculateWhatIf`) | ✅ done |
 | 6 | Analytics, Stipend | ✅ done |
-| 7 | Auth (its use cases drive the router redirect) | ⬜ |
+| 7 | Auth (its use cases drive the router redirect) | ✅ done |
 | 8 | Dependency injection: `injection_container.dart` | ⬜ |
 | 9 | Layer tests, router tests and the import check | ⬜ |
 | 10 | Server: `repositories/` | ⬜ |
@@ -283,3 +283,14 @@ month) and `GetStipendAllowance`. The JSON of the month (totals, categories,
 days, comparison, impulses, anomalies) is read in
 `analytics/data/models/month_analytics_model.dart`. Every feature with data
 is now in three layers; only Auth is left. 125 Flutter tests pass.
+
+Stage 7: Auth, the last feature. Use cases `Login`, `Register`,
+`RestoreSession`, `Logout` and `UpdateStipendSettings`, with the email,
+password and name rules in `auth/domain/usecases/auth_rules.dart`.
+`AuthRepositoryImpl` combines two data sources: `AuthRemoteDataSource` (the
+/auth endpoints) and `AuthLocalDataSource` (the token in secure storage); an
+expired token is forgotten there, so the router sends the user to /login.
+`home`, `profile` and `shell` moved from `ui/` to `presentation/`. Every
+feature of the app now follows the dependency rule, checked by search:
+no `domain/` imports Flutter, Dio or another layer, no `presentation/`
+imports `data/`, Dio or `ApiException`. 135 Flutter tests pass.

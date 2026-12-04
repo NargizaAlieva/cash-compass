@@ -7,7 +7,6 @@ sealed class AuthEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// App started: check if there is a saved session.
 final class AuthStarted extends AuthEvent {
   const AuthStarted();
 }
@@ -42,7 +41,6 @@ final class AuthLogoutRequested extends AuthEvent {
 }
 
 
-/// The user saved stipend settings in Profile (or on Home).
 final class AuthStipendSettingsChanged extends AuthEvent {
   const AuthStipendSettingsChanged({
     required this.stipendDay,

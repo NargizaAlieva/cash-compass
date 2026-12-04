@@ -1,6 +1,6 @@
 import 'package:cash_compass/features/accounts/presentation/bloc/accounts_bloc.dart';
 import 'package:cash_compass/features/accounts/presentation/widgets/total_balance_card.dart';
-import 'package:cash_compass/features/auth/bloc/auth_bloc.dart';
+import 'package:cash_compass/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
 import 'package:cash_compass/features/transactions/presentation/pages/open_transaction_form.dart';
 import 'package:cash_compass/features/transactions/presentation/widgets/transaction_tile.dart';
