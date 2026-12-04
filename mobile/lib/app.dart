@@ -7,7 +7,7 @@ import 'package:cash_compass/features/categories/domain/repositories/categories_
 import 'package:cash_compass/features/goals/data/goals_repository.dart';
 import 'package:cash_compass/features/recurring/data/recurring_repository.dart';
 import 'package:cash_compass/features/stipend/data/stipend_repository.dart';
-import 'package:cash_compass/features/transactions/data/transactions_repository.dart';
+import 'package:cash_compass/features/transactions/domain/repositories/transactions_repository.dart';
 import 'package:cash_compass/router/app_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

@@ -3,7 +3,7 @@ import 'package:cash_compass/core/error/exceptions.dart';
 import 'package:cash_compass/features/recurring/bloc/recurring_bloc.dart';
 import 'package:cash_compass/features/recurring/data/recurring_payment.dart';
 import 'package:cash_compass/features/recurring/data/recurring_repository.dart';
-import 'package:cash_compass/features/transactions/data/transaction.dart';
+import 'package:cash_compass/features/transactions/data/models/transaction_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -54,7 +54,7 @@ void main() {
       'category_id': 9,
       'day_of_month': 3,
     });
-    final transaction = Transaction.fromJson({
+    final transaction = TransactionModel.fromJson({
       'id': 5,
       'kind': 'expense',
       'amount': 1990,
@@ -65,7 +65,7 @@ void main() {
       'note': 'Spotify',
       'is_impulsive': false,
       'recurring_payment_id': 1,
-    });
+    }).toEntity();
     expect(transaction.recurringPaymentId, 1);
   });
 

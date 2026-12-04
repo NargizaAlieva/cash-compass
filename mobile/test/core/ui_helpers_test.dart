@@ -18,4 +18,18 @@ void main() {
     expect(iconFromName('restaurant'), Icons.restaurant);
     expect(iconFromName('unknown'), Icons.category);
   });
+
+  test('formatDay shows Today, Yesterday or the date', () {
+    final now = DateTime(2026, 11, 12, 15, 30);
+    expect(formatDay(DateTime(2026, 11, 12), now: now), 'Today');
+    expect(formatDay(DateTime(2026, 11, 11), now: now), 'Yesterday');
+    expect(formatDay(DateTime(2026, 11, 1), now: now), '1 Nov');
+    expect(formatDay(DateTime(2025, 12, 31), now: now), '31 Dec 2025');
+  });
+
+  test('parseAmount accepts spaces and commas', () {
+    expect(parseAmount('15 000'), 15000);
+    expect(parseAmount('99,5'), 99.5);
+    expect(parseAmount('abc'), isNull);
+  });
 }

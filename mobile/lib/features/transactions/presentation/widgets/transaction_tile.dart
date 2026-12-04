@@ -2,7 +2,7 @@ import 'package:cash_compass/core/ui/category_style.dart';
 import 'package:cash_compass/core/ui/formatters.dart';
 import 'package:cash_compass/features/accounts/bloc/accounts_bloc.dart';
 import 'package:cash_compass/features/categories/presentation/bloc/categories_bloc.dart';
-import 'package:cash_compass/features/transactions/data/transaction.dart';
+import 'package:cash_compass/features/transactions/domain/entities/transaction.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

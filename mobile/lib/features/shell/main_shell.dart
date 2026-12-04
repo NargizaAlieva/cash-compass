@@ -17,8 +17,12 @@ import 'package:cash_compass/features/recurring/bloc/recurring_bloc.dart';
 import 'package:cash_compass/features/recurring/data/recurring_repository.dart';
 import 'package:cash_compass/features/stipend/bloc/stipend_bloc.dart';
 import 'package:cash_compass/features/stipend/data/stipend_repository.dart';
-import 'package:cash_compass/features/transactions/bloc/transactions_bloc.dart';
-import 'package:cash_compass/features/transactions/data/transactions_repository.dart';
+import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
+import 'package:cash_compass/features/transactions/domain/repositories/transactions_repository.dart';
+import 'package:cash_compass/features/transactions/domain/usecases/add_transaction.dart';
+import 'package:cash_compass/features/transactions/domain/usecases/delete_transaction.dart';
+import 'package:cash_compass/features/transactions/domain/usecases/get_transactions.dart';
+import 'package:cash_compass/features/transactions/domain/usecases/update_transaction.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -62,9 +66,15 @@ class MainShell extends StatelessWidget {
           },
         ),
         BlocProvider(
-          create: (context) =>
-              TransactionsBloc(context.read<TransactionsRepository>())
-                ..add(const TransactionsRequested()),
+          create: (context) {
+            final repository = context.read<TransactionsRepository>();
+            return TransactionsBloc(
+              getTransactions: GetTransactions(repository),
+              addTransaction: AddTransaction(repository),
+              updateTransaction: UpdateTransaction(repository),
+              deleteTransaction: DeleteTransaction(repository),
+            )..add(const TransactionsRequested());
+          },
         ),
         BlocProvider(
           create: (context) =>

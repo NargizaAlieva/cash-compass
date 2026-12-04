@@ -1,7 +1,7 @@
 import 'package:cash_compass/features/accounts/bloc/accounts_bloc.dart';
-import 'package:cash_compass/features/transactions/bloc/transactions_bloc.dart';
-import 'package:cash_compass/features/transactions/data/transaction.dart';
-import 'package:cash_compass/features/transactions/ui/transaction_form_screen.dart';
+import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
+import 'package:cash_compass/features/transactions/domain/entities/transaction.dart';
+import 'package:cash_compass/features/transactions/presentation/pages/transaction_form_screen.dart';
 import 'package:cash_compass/router/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
