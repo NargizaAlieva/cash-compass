@@ -9,50 +9,28 @@ import 'package:cash_compass/features/recurring/ui/recurring_form_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
+import 'package:cash_compass/router/app_routes.dart';
 
-/// Opens the list of regular payments. The screen is opened on top of
-/// MainShell, so we pass the Blocs it needs.
-void openRecurringScreen(BuildContext context) {
-  final recurringBloc = context.read<RecurringBloc>();
-  final accountsBloc = context.read<AccountsBloc>();
-  final categoriesBloc = context.read<CategoriesBloc>();
-  Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (_) => MultiBlocProvider(
-        providers: [
-          BlocProvider.value(value: recurringBloc),
-          BlocProvider.value(value: accountsBloc),
-          BlocProvider.value(value: categoriesBloc),
-        ],
-        child: const RecurringScreen(),
-      ),
-    ),
-  );
-}
+void openRecurringScreen(BuildContext context) =>
+    context.go(AppRoutes.recurring);
 
 class RecurringScreen extends StatelessWidget {
   const RecurringScreen({super.key});
 
-  /// Opens the form and sends the result to RecurringBloc.
-  Future<void> _openForm(BuildContext context, {RecurringPayment? payment}) async {
+  Future<void> _openForm(
+    BuildContext context, {
+    RecurringPayment? payment,
+  }) async {
     final bloc = context.read<RecurringBloc>();
-    final accounts = context.read<AccountsBloc>().state.accounts;
-    final categories = context.read<CategoriesBloc>().state.categories;
-    if (accounts.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Add an account first')),
-      );
+    if (context.read<AccountsBloc>().state.accounts.isEmpty) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Add an account first')));
       return;
     }
 
-    final result = await Navigator.of(context).push<RecurringFormResult>(
-      MaterialPageRoute(
-        builder: (_) => RecurringFormScreen(
-          accounts: accounts,
-          categories: categories,
-          payment: payment,
-        ),
-      ),
+    final result = await context.push<RecurringFormResult>(
+      AppRoutes.recurringPayment(id: payment?.id),
     );
     if (result == null) {
       return;
@@ -86,10 +64,12 @@ class RecurringScreen extends StatelessWidget {
         },
         builder: (context, state) {
           if (state.status == RecurringStatus.initial ||
-              (state.status == RecurringStatus.loading && state.payments.isEmpty)) {
+              (state.status == RecurringStatus.loading &&
+                  state.payments.isEmpty)) {
             return const Center(child: CircularProgressIndicator());
           }
-          if (state.status == RecurringStatus.failure && state.payments.isEmpty) {
+          if (state.status == RecurringStatus.failure &&
+              state.payments.isEmpty) {
             return ErrorView(
               message: state.errorMessage ?? 'Could not load payments',
               onRetry: () =>
@@ -100,7 +80,10 @@ class RecurringScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             children: [
-              _TotalsCard(monthly: state.monthlyTotal, yearly: state.yearlyTotal),
+              _TotalsCard(
+                monthly: state.monthlyTotal,
+                yearly: state.yearlyTotal,
+              ),
               const SizedBox(height: 8),
               if (state.payments.isEmpty)
                 const Padding(
@@ -125,7 +108,6 @@ class RecurringScreen extends StatelessWidget {
   }
 }
 
-/// "16 990 som a month · 203 880 som a year".
 class _TotalsCard extends StatelessWidget {
   const _TotalsCard({required this.monthly, required this.yearly});
 
@@ -167,29 +149,34 @@ class _PaymentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final categories =
-        context.select((CategoriesBloc bloc) => bloc.state.categories);
+    final categories = context.select(
+      (CategoriesBloc bloc) => bloc.state.categories,
+    );
     final accounts = context.select((AccountsBloc bloc) => bloc.state.accounts);
-    final category =
-        categories.where((c) => c.id == payment.categoryId).firstOrNull;
-    final account =
-        accounts.where((a) => a.id == payment.accountId).firstOrNull;
+    final category = categories
+        .where((c) => c.id == payment.categoryId)
+        .firstOrNull;
+    final account = accounts
+        .where((a) => a.id == payment.accountId)
+        .firstOrNull;
     final color = category == null ? Colors.grey : colorFromHex(category.color);
 
     final details = payment.isActive
         ? 'Day ${payment.dayOfMonth} · ${account?.name ?? '?'} · '
-            'next ${DateFormat('d MMM').format(payment.nextDate)}'
+              'next ${DateFormat('d MMM').format(payment.nextDate)}'
         : 'Paused';
 
     return Opacity(
-      // Paused payments look faded
       opacity: payment.isActive ? 1 : 0.5,
       child: Card(
         child: ListTile(
           onTap: onTap,
           leading: CircleAvatar(
             backgroundColor: color.withValues(alpha: 0.15),
-            child: Icon(iconFromName(category?.icon ?? 'category'), color: color),
+            child: Icon(
+              iconFromName(category?.icon ?? 'category'),
+              color: color,
+            ),
           ),
           title: Text(payment.name),
           subtitle: Text(details),
@@ -202,9 +189,9 @@ class _PaymentTile extends StatelessWidget {
               ),
               Switch(
                 value: payment.isActive,
-                onChanged: (value) => context
-                    .read<RecurringBloc>()
-                    .add(RecurringToggled(payment.id, isActive: value)),
+                onChanged: (value) => context.read<RecurringBloc>().add(
+                  RecurringToggled(payment.id, isActive: value),
+                ),
               ),
             ],
           ),

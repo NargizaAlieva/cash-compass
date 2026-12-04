@@ -5,8 +5,8 @@ import 'package:cash_compass/features/accounts/data/account.dart';
 import 'package:cash_compass/features/categories/data/category.dart';
 import 'package:cash_compass/features/recurring/data/recurring_payment.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
-/// What the form returns: a draft to save, or a request to delete.
 class RecurringFormResult {
   const RecurringFormResult.save(RecurringDraft this.draft) : delete = false;
 
@@ -16,7 +16,6 @@ class RecurringFormResult {
   final bool delete;
 }
 
-/// Full-screen form to add or edit a regular payment.
 class RecurringFormScreen extends StatefulWidget {
   const RecurringFormScreen({
     super.key,
@@ -27,10 +26,8 @@ class RecurringFormScreen extends StatefulWidget {
 
   final List<Account> accounts;
 
-  /// Only expense categories are shown.
   final List<Category> categories;
 
-  /// null = new payment.
   final RecurringPayment? payment;
 
   @override
@@ -68,7 +65,7 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
     if (!mounted) {
       return;
     }
-    Navigator.pop(context, const RecurringFormResult.delete());
+    context.pop(const RecurringFormResult.delete());
   }
 
   void _save() {
@@ -77,8 +74,7 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
     if (!fieldsValid || _categoryId == null) {
       return;
     }
-    Navigator.pop(
-      context,
+    context.pop(
       RecurringFormResult.save(
         RecurringDraft(
           name: _nameController.text.trim(),
@@ -94,12 +90,15 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final categories =
-        widget.categories.where((c) => c.kind == CategoryKind.expense).toList();
+    final categories = widget.categories
+        .where((c) => c.kind == CategoryKind.expense)
+        .toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_old == null ? 'New regular payment' : 'Edit regular payment'),
+        title: Text(
+          _old == null ? 'New regular payment' : 'Edit regular payment',
+        ),
         actions: [
           if (_old != null)
             IconButton(
@@ -122,13 +121,16 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
                 hintText: 'e.g. Spotify, Dormitory, Phone',
                 border: OutlineInputBorder(),
               ),
-              validator: (value) =>
-                  (value == null || value.trim().isEmpty) ? 'Enter a name' : null,
+              validator: (value) => (value == null || value.trim().isEmpty)
+                  ? 'Enter a name'
+                  : null,
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _amountController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: const InputDecoration(
                 labelText: 'Amount every month',
                 suffixText: 'som',
@@ -166,7 +168,10 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
               ),
               items: [
                 for (final account in widget.accounts)
-                  DropdownMenuItem(value: account.id, child: Text(account.name)),
+                  DropdownMenuItem(
+                    value: account.id,
+                    child: Text(account.name),
+                  ),
               ],
               onChanged: (value) => setState(() => _accountId = value),
             ),
@@ -204,7 +209,9 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _save,
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
               child: const Text('Save'),
             ),
           ],

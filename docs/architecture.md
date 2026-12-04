@@ -56,8 +56,29 @@ lib/core/
 ├── storage/             TokenStorage
 ├── ui/                  shared widgets and formatters
 └── config.dart
+lib/router/
+├── app_routes.dart      every path in one place + authRedirect()
+└── app_router.dart      the GoRouter: routes, tabs, redirect
 lib/injection_container.dart   the only place that knows the *Impl classes
 ```
+
+### Navigation (GoRouter)
+
+- `MaterialApp.router` with one `GoRouter`, built in `app.dart` from the
+  `AuthBloc`. The router listens to the Bloc, so logging in or out moves the
+  user by itself: `authRedirect()` sends everyone to `/splash` while the token
+  is checked, to `/login` without a login, and from `/login` to `/home` after it.
+- The five tabs are a `StatefulShellRoute.indexedStack`: each tab keeps its own
+  back stack, and `MainShell` (the shell) creates the Blocs of the logged-in
+  user. A screen opened from a tab is a child route of that tab
+  (`/home/accounts`, `/profile/goals`), so it reads the same Blocs without
+  passing them by hand; the bottom navigation shows only on the tabs.
+- Forms are routes with an id: `/history/transaction/42`,
+  `/profile/recurring/new`. They return their result with `context.pop(result)`
+  to the screen that opened them with `await context.push(...)`.
+- Screens never build routes by hand: paths come from `AppRoutes`.
+- `lib/router/` is not in `core/`: it knows every screen, so, like
+  `injection_container.dart`, it sits at the top and puts the app together.
 
 ### Who may import what
 
@@ -187,18 +208,19 @@ all tests green and the app running.
 |---|---|---|
 | 0 | Rules and structure (this file) | ✅ done |
 | 1 | `core/`: errors, `UseCase`, `fpdart`, network, storage | ✅ done |
-| 2 | Pilot feature: Categories | ⬜ |
-| 3 | Transactions | ⬜ |
-| 4 | Accounts, Budgets, Recurring, Goals (with `CalculateWhatIf`) | ⬜ |
-| 5 | Analytics, Stipend | ⬜ |
-| 6 | Auth | ⬜ |
-| 7 | Dependency injection: `injection_container.dart` | ⬜ |
-| 8 | Layer tests and the import check | ⬜ |
-| 9 | Server: `repositories/` | ⬜ |
-| 10 | Server: `domain/` | ⬜ |
-| 11 | Server: thin routers, services as use cases | ⬜ |
-| 12 | Server: domain tests, `import-linter` in CI | ⬜ |
-| 13 | README, slides, defense notes | ⬜ |
+| 2 | Navigation with GoRouter (`lib/router/`) | ✅ done |
+| 3 | Pilot feature: Categories | ⬜ |
+| 4 | Transactions | ⬜ |
+| 5 | Accounts, Budgets, Recurring, Goals (with `CalculateWhatIf`) | ⬜ |
+| 6 | Analytics, Stipend | ⬜ |
+| 7 | Auth (its use cases drive the router redirect) | ⬜ |
+| 8 | Dependency injection: `injection_container.dart` | ⬜ |
+| 9 | Layer tests, router tests and the import check | ⬜ |
+| 10 | Server: `repositories/` | ⬜ |
+| 11 | Server: `domain/` | ⬜ |
+| 12 | Server: thin routers, services as use cases | ⬜ |
+| 13 | Server: domain tests, `import-linter` in CI | ⬜ |
+| 14 | README, slides, defense notes | ⬜ |
 
 Starting point (stage 0): 127 server tests and 59 Flutter tests pass,
 `flutter analyze` finds no issues.
@@ -207,3 +229,7 @@ Stage 1: `ApiException` stays as the base class of `ServerException`,
 `NetworkException` and `UnauthorizedException`, with the same messages, so the
 features that are not moved yet keep catching it. `toFailure()` turns any of
 them into the matching `Failure`. 66 Flutter tests pass.
+
+Stage 2: GoRouter replaces `_AuthGate`, `IndexedStack` and every
+`Navigator.push(MaterialPageRoute(...))`; no screen passes Blocs by hand with
+`BlocProvider.value` any more. 73 Flutter tests pass.
