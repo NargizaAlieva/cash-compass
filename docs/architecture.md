@@ -214,7 +214,7 @@ all tests green and the app running.
 | 3 | Pilot feature: Categories | ✅ done |
 | 4 | Transactions | ✅ done |
 | 5 | Accounts, Budgets, Recurring, Goals (with `CalculateWhatIf`) | ✅ done |
-| 6 | Analytics, Stipend | ⬜ |
+| 6 | Analytics, Stipend | ✅ done |
 | 7 | Auth (its use cases drive the router redirect) | ⬜ |
 | 8 | Dependency injection: `injection_container.dart` | ⬜ |
 | 9 | Layer tests, router tests and the import check | ⬜ |
@@ -276,3 +276,10 @@ returns how much is kept a month and a year and how many months sooner the
 first open goal is reached. It is a pure calculation that cannot fail, so it
 answers at once, without `Future` and `Either`, and the slider stays instant;
 the analytics screen only shows its result. 121 Flutter tests pass.
+
+Stage 6: Analytics and Stipend only read what the server calculates, so each
+has one use case: `GetMonthAnalytics` (any day of a month asks for that
+month) and `GetStipendAllowance`. The JSON of the month (totals, categories,
+days, comparison, impulses, anomalies) is read in
+`analytics/data/models/month_analytics_model.dart`. Every feature with data
+is now in three layers; only Auth is left. 125 Flutter tests pass.

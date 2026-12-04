@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:cash_compass/features/accounts/presentation/bloc/accounts_bloc.dart';
 import 'package:cash_compass/features/accounts/presentation/pages/accounts_screen.dart';
-import 'package:cash_compass/features/analytics/ui/analytics_screen.dart';
+import 'package:cash_compass/features/analytics/presentation/pages/analytics_screen.dart';
 import 'package:cash_compass/features/auth/bloc/auth_bloc.dart';
 import 'package:cash_compass/features/auth/ui/auth_screen.dart';
 import 'package:cash_compass/features/categories/presentation/bloc/categories_bloc.dart';
