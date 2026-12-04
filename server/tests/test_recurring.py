@@ -7,6 +7,7 @@ from app.main import app
 from app.models.recurring_payment import RecurringPayment
 from app.models.user import User
 from app.services.months import next_monthly_date
+from app.services import recurring as recurring_service
 from app.services.recurring import process_due_payments
 from app.services.stipend import stipend_allowance
 
@@ -15,15 +16,25 @@ from app.services.stipend import stipend_allowance
     ("day", "on_or_after", "expected"),
     [
         (25, date(2026, 11, 12), date(2026, 11, 25)),
-        (12, date(2026, 11, 12), date(2026, 11, 12)),  # today counts
+        (12, date(2026, 11, 12), date(2026, 11, 12)),
         (3, date(2026, 11, 12), date(2026, 12, 3)),
         (3, date(2026, 12, 20), date(2027, 1, 3)),
-        (31, date(2026, 11, 1), date(2026, 11, 30)),  # short month
+        (31, date(2026, 11, 1), date(2026, 11, 30)),
         (31, date(2027, 2, 1), date(2027, 2, 28)),
     ],
 )
 def test_next_monthly_date(day, on_or_after, expected):
     assert next_monthly_date(day, on_or_after) == expected
+
+
+@pytest.fixture
+def frozen_today(monkeypatch):
+    class FrozenDate(date):
+        @classmethod
+        def today(cls):
+            return date(2026, 11, 12)
+
+    monkeypatch.setattr(recurring_service, "date", FrozenDate)
 
 
 @pytest.fixture
@@ -45,7 +56,6 @@ def add_payment(client, headers, setup, **data):
 
 
 def set_next_date(setup, payment_id, next_date):
-    """Move the next charge date, as if time passed."""
     db = setup["db"]
     db.get(RecurringPayment, payment_id).next_date = next_date
     db.commit()
@@ -64,13 +74,12 @@ def test_create_and_totals(client, auth_headers, setup):
     assert body["yearly_total"] == 16990 * 12
 
 
-def test_due_payment_becomes_an_expense_once(client, auth_headers, setup):
+def test_due_payment_becomes_an_expense_once(client, auth_headers, setup, frozen_today):
     payment = add_payment(client, auth_headers, setup).json()
     set_next_date(setup, payment["id"], date(2026, 11, 3))
 
     created = process_due_payments(setup["db"], setup["user_id"], today=date(2026, 11, 12))
     assert created == 1
-    # Running again on the same day creates nothing new
     assert process_due_payments(setup["db"], setup["user_id"], today=date(2026, 11, 12)) == 0
 
     transactions = client.get("/transactions", headers=auth_headers).json()
@@ -110,7 +119,7 @@ def test_resuming_does_not_charge_the_paused_months(client, auth_headers, setup)
     assert body["next_date"] >= date.today().isoformat()
 
 
-def test_delete_keeps_created_expenses(client, auth_headers, setup):
+def test_delete_keeps_created_expenses(client, auth_headers, setup, frozen_today):
     payment = add_payment(client, auth_headers, setup).json()
     set_next_date(setup, payment["id"], date(2026, 11, 3))
     process_due_payments(setup["db"], setup["user_id"], today=date(2026, 11, 12))
@@ -147,6 +156,5 @@ def test_stipend_budget_puts_money_aside_for_payments(client, auth_headers, setu
 
     db = setup["db"]
     result = stipend_allowance(db, db.get(User, setup["user_id"]), today=date(2026, 11, 12))
-    # 100 000 on the card, 13 000 put aside for the dormitory, 13 days left
     assert result.reserved_for_payments == 13000
     assert result.daily_allowance == round((100000 - 13000) / 13, 2)
