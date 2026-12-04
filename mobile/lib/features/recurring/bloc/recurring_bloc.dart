@@ -1,4 +1,4 @@
-import 'package:cash_compass/core/api/api_exception.dart';
+import 'package:cash_compass/core/error/exceptions.dart';
 import 'package:cash_compass/features/recurring/bloc/recurring_event.dart';
 import 'package:cash_compass/features/recurring/bloc/recurring_state.dart';
 import 'package:cash_compass/features/recurring/data/recurring_repository.dart';
@@ -37,7 +37,7 @@ class RecurringBloc extends Bloc<RecurringEvent, RecurringState> {
     Emitter<RecurringState> emit,
     Future<void> Function() change,
   ) async {
-    emit(state.copyWith()); // clears the previous error
+    emit(state.copyWith());
     try {
       await change();
     } on ApiException catch (error) {

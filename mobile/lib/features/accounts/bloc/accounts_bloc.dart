@@ -1,4 +1,4 @@
-import 'package:cash_compass/core/api/api_exception.dart';
+import 'package:cash_compass/core/error/exceptions.dart';
 import 'package:cash_compass/features/accounts/bloc/accounts_event.dart';
 import 'package:cash_compass/features/accounts/bloc/accounts_state.dart';
 import 'package:cash_compass/features/accounts/data/accounts_repository.dart';
@@ -48,13 +48,11 @@ class AccountsBloc extends Bloc<AccountsEvent, AccountsState> {
     await _load(emit);
   }
 
-  /// Sends a change to the server, then reloads the list
-  /// so the balances and the total are always the server's numbers.
   Future<void> _changeAndReload(
     Emitter<AccountsState> emit,
     Future<void> Function() change,
   ) async {
-    emit(state.copyWith()); // clears the previous error
+    emit(state.copyWith());
     try {
       await change();
     } on ApiException catch (error) {

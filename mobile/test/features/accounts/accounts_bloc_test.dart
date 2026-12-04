@@ -1,5 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:cash_compass/core/api/api_exception.dart';
+import 'package:cash_compass/core/error/exceptions.dart';
 import 'package:cash_compass/features/accounts/bloc/accounts_bloc.dart';
 import 'package:cash_compass/features/accounts/data/account.dart';
 import 'package:cash_compass/features/accounts/data/accounts_repository.dart';

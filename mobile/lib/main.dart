@@ -1,5 +1,5 @@
 import 'package:cash_compass/app.dart';
-import 'package:cash_compass/core/api/api_client.dart';
+import 'package:cash_compass/core/network/api_client.dart';
 import 'package:cash_compass/core/storage/token_storage.dart';
 import 'package:cash_compass/features/accounts/data/accounts_repository.dart';
 import 'package:cash_compass/features/auth/data/auth_repository.dart';

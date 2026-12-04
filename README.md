@@ -85,6 +85,14 @@ flowchart LR
   to reload. A change of a regular payment reloads transactions and balances the same way.
   The Blocs do not know about each other.
 
+### Moving to Clean Architecture
+
+The project is being moved, stage by stage, to Clean Architecture: every feature gets a
+`domain` layer (entities, repository interfaces, use cases) that depends on nothing, with
+`data` and `presentation` around it. The server gets `domain` and `repositories` layers.
+The rules, the folder structure, the error handling and the progress of each stage are in
+[docs/architecture.md](docs/architecture.md).
+
 ## Tech stack
 
 | Part | Tools |
@@ -102,7 +110,8 @@ flowchart LR
 cash-compass/
 ├── mobile/                  Flutter app
 │   ├── lib/
-│   │   ├── core/            API client, config, shared widgets
+│   │   ├── core/            error/ (exceptions, failures), usecase/, network/ (API client),
+│   │   │                    storage/ (token), ui/ (shared widgets), config
 │   │   └── features/        one folder per feature: data / bloc / ui
 │   │       ├── auth/  accounts/  categories/  transactions/
 │   │       ├── budgets/  analytics/  stipend/  recurring/  goals/
@@ -115,8 +124,9 @@ cash-compass/
 │   │   │                    recurring payments, goals, anomalies)
 │   │   ├── models/          database tables
 │   │   └── schemas/         request and response formats
-│   ├── scripts/seed_demo.py demo data
+│   ├── scripts/             demo data: seed_demo.py, seed_demo_kg.py (a student in Bishkek)
 │   └── tests/
+├── docs/                    screenshots, architecture.md
 ├── render.yaml              deploy: web service + PostgreSQL
 └── .github/workflows/ci.yml
 ```

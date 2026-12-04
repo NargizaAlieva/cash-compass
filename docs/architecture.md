@@ -1,0 +1,209 @@
+# Architecture: moving to Clean Architecture
+
+This file is the agreement for the refactoring. Every stage follows these rules,
+so all features end up looking the same.
+
+## The dependency rule
+
+```
+presentation  ──►  domain  ◄──  data
+(Bloc, screens)    (entities,     (models, API,
+                    interfaces,    database)
+                    use cases)
+```
+
+Dependencies point **inwards only**. The domain is plain Dart (or plain Python
+on the server) and knows nothing about Flutter, Dio, JSON, FastAPI or SQLAlchemy.
+The data layer *implements* the interfaces the domain declares, so the domain
+never depends on it.
+
+## Mobile app
+
+### One feature
+
+```
+lib/features/<feature>/
+├── domain/
+│   ├── entities/        plain classes (Equatable), no fromJson / toJson
+│   ├── repositories/    abstract classes = interfaces
+│   └── usecases/        one class per action, with a call() method
+├── data/
+│   ├── models/          <Name>Model: fromJson / toJson / toEntity()
+│   ├── datasources/     <Feature>RemoteDataSource (ApiClient),
+│   │                    <Feature>LocalDataSource (secure storage), if needed
+│   └── repositories/    <Feature>RepositoryImpl implements the interface
+└── presentation/
+    ├── bloc/            Bloc, events, states
+    ├── pages/           whole screens
+    └── widgets/         parts of screens
+```
+
+`home/`, `profile/` and `shell/` only put other features together on screen, so
+they have a `presentation/` folder and nothing else.
+
+### Shared code
+
+```
+lib/core/
+├── domain/              entities used by several features (if any appear)
+├── error/
+│   ├── exceptions.dart  thrown by the data layer: ServerException,
+│   │                    NetworkException, UnauthorizedException
+│   └── failures.dart    returned to the domain: ServerFailure, NetworkFailure,
+│                        UnauthorizedFailure, ValidationFailure
+├── usecase/usecase.dart abstract UseCase<T, Params> and NoParams
+├── network/             ApiClient (Dio + JWT)
+├── storage/             TokenStorage
+├── ui/                  shared widgets and formatters
+└── config.dart
+lib/injection_container.dart   the only place that knows the *Impl classes
+```
+
+### Who may import what
+
+| Layer | May import | Must never import |
+|---|---|---|
+| `domain/` | `fpdart`, `equatable`, `core/domain`, `core/error/failures.dart`, `core/usecase/`, the **domain** of other features | `flutter`, `dio`, `dart:convert`, any `data/` or `presentation/` |
+| `data/` | its own `domain/`, `core/network`, `core/storage`, `core/error` | `presentation/`, `flutter_bloc` |
+| `presentation/` | the `domain/` of any feature (entities, use cases), `flutter`, `flutter_bloc`, `fpdart`, `core/ui` | any `data/`, `core/network`, `dio` |
+| `injection_container.dart`, `main.dart` | everything | — |
+
+A test in stage 8 checks the first row automatically.
+
+**Why `equatable` and `fpdart` are allowed in the domain.** The rule protects
+the domain from frameworks and from the outside world (UI, network, database).
+Both packages are plain Dart with no Flutter and no I/O: they only add value
+equality and the `Either` type, the same way the Dart core library adds `List`.
+
+### Between features
+
+- The domain of one feature may use the **domain** of another feature (an entity
+  or a use case), never its `data/` or `presentation/`.
+- An entity that several features need, and that belongs to none of them, moves
+  to `core/domain/`.
+- Features talk at run time only through Bloc listeners in `MainShell`, as now.
+
+Example: "What if I spend less?" needs the goals and a monthly spending amount.
+The rule is about goals, so the use case lives in `goals/domain/usecases/` as
+`CalculateWhatIf`, and the analytics screen calls it.
+
+### Errors: `Either<Failure, T>`
+
+1. The data source calls the API. On an error it throws an **exception**
+   (`ServerException`, `NetworkException`, `UnauthorizedException`).
+2. `RepositoryImpl` catches it and **returns** a failure instead of throwing:
+   every repository method and every use case returns
+   `Future<Either<Failure, T>>` (from the `fpdart` package).
+   `Left(ServerFailure('Could not load transactions'))` on an error,
+   `Right(transactions)` on success.
+3. The Bloc reads the result with `fold`:
+
+```dart
+final result = await getTransactions(const NoParams());
+result.fold(
+  (failure) => emit(state.copyWith(errorMessage: failure.message)),
+  (transactions) => emit(state.copyWith(transactions: transactions)),
+);
+```
+
+The error path is part of the type, so the compiler makes every caller handle
+it, and the Bloc never sees an HTTP error.
+
+### Use cases
+
+```dart
+abstract class UseCase<T, Params> {
+  Future<Either<Failure, T>> call(Params params);
+}
+
+class NoParams extends Equatable {
+  const NoParams();
+  @override
+  List<Object?> get props => [];
+}
+```
+
+- One class per action, named with a verb: `GetTransactions`, `AddTransaction`,
+  `CalculateWhatIf`. Called like a function: `await addTransaction(draft)`.
+- Every action of a feature gets a use case, also the simple ones (load, delete),
+  so the Bloc depends on use cases only.
+- Business rules live here, not in widgets: checks before saving (amount > 0,
+  a transfer needs a second account) return `Left(ValidationFailure(...))`,
+  "what if" math, limit levels.
+- A use case with several inputs gets its own `Params` class (Equatable).
+- A Bloc gets its use cases through the constructor, never a repository.
+
+### Naming
+
+| What | Example |
+|---|---|
+| Entity | `Transaction`, `TransactionDraft` |
+| Model (JSON) | `TransactionModel` |
+| Repository interface | `TransactionsRepository` |
+| Repository implementation | `TransactionsRepositoryImpl` |
+| Data source | `TransactionsRemoteDataSource` |
+| Use case | `AddTransaction` |
+| Use case input | `UpdateTransactionParams` |
+
+### Tests per layer
+
+| Layer | What is tested | Fake |
+|---|---|---|
+| domain | use cases and rules, without Flutter: `Right` on success, `Left(ValidationFailure)` on bad input | repository interface (mocktail) |
+| data | models (JSON); `RepositoryImpl` returns `Right` on success and the right `Left(Failure)` for each exception | data source |
+| presentation | Blocs: event in, states out (`bloc_test`) | use cases |
+
+## Server
+
+```
+server/app/
+├── domain/        plain rules: anomalies, months, stipend formula, limit
+│                  levels, goal forecast, how a transaction changes balances.
+│                  No sqlalchemy, no fastapi.
+├── repositories/  all database queries, always filtered by the owner;
+│                  interfaces described with typing.Protocol
+├── services/      use cases: load through repositories, apply domain rules, save
+├── routers/       HTTP only: schema in, call a service, schema out
+├── models/        SQLAlchemy tables
+└── schemas/       Pydantic request / response formats
+```
+
+Allowed directions: `routers → services → domain`, `services → repositories`,
+`repositories → models`. `domain` imports nothing from the other folders.
+`import-linter` checks this in CI (stage 12). The API tests stay as they are:
+they must pass after every stage.
+
+**A known simplification:** repositories return the SQLAlchemy models instead
+of separate domain entities. Full Clean Architecture would map every table to a
+plain dataclass as well. For a server of this size that doubles the models with
+no gain, so only the rules in `domain/` use plain dataclasses.
+
+## Plan and status
+
+Every stage is its own branch and pull request, and every pull request keeps
+all tests green and the app running.
+
+| Stage | What | Status |
+|---|---|---|
+| 0 | Rules and structure (this file) | ✅ done |
+| 1 | `core/`: errors, `UseCase`, `fpdart`, network, storage | ✅ done |
+| 2 | Pilot feature: Categories | ⬜ |
+| 3 | Transactions | ⬜ |
+| 4 | Accounts, Budgets, Recurring, Goals (with `CalculateWhatIf`) | ⬜ |
+| 5 | Analytics, Stipend | ⬜ |
+| 6 | Auth | ⬜ |
+| 7 | Dependency injection: `injection_container.dart` | ⬜ |
+| 8 | Layer tests and the import check | ⬜ |
+| 9 | Server: `repositories/` | ⬜ |
+| 10 | Server: `domain/` | ⬜ |
+| 11 | Server: thin routers, services as use cases | ⬜ |
+| 12 | Server: domain tests, `import-linter` in CI | ⬜ |
+| 13 | README, slides, defense notes | ⬜ |
+
+Starting point (stage 0): 127 server tests and 59 Flutter tests pass,
+`flutter analyze` finds no issues.
+
+Stage 1: `ApiException` stays as the base class of `ServerException`,
+`NetworkException` and `UnauthorizedException`, with the same messages, so the
+features that are not moved yet keep catching it. `toFailure()` turns any of
+them into the matching `Failure`. 66 Flutter tests pass.

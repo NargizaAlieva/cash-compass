@@ -1,4 +1,4 @@
-import 'package:cash_compass/core/api/api_exception.dart';
+import 'package:cash_compass/core/error/exceptions.dart';
 import 'package:cash_compass/features/transactions/bloc/transactions_event.dart';
 import 'package:cash_compass/features/transactions/bloc/transactions_state.dart';
 import 'package:cash_compass/features/transactions/data/transactions_repository.dart';
@@ -11,7 +11,6 @@ class TransactionsBloc extends Bloc<TransactionsEvent, TransactionsState> {
   TransactionsBloc(this._repository) : super(const TransactionsState()) {
     on<TransactionsRequested>(_onRequested);
     on<TransactionsFilterChanged>(
-      // Filtering happens on the phone, no request to the server
       (event, emit) => emit(state.copyWith(kindFilter: () => event.kind)),
     );
     on<TransactionAdded>(
@@ -44,12 +43,11 @@ class TransactionsBloc extends Bloc<TransactionsEvent, TransactionsState> {
     await _load(emit);
   }
 
-  /// Sends a change to the server, then reloads the list.
   Future<void> _changeAndReload(
     Emitter<TransactionsState> emit,
     Future<void> Function() change,
   ) async {
-    emit(state.copyWith()); // clears the previous error
+    emit(state.copyWith());
     try {
       await change();
     } on ApiException catch (error) {

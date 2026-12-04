@@ -1,4 +1,4 @@
-import 'package:cash_compass/core/api/api_exception.dart';
+import 'package:cash_compass/core/error/exceptions.dart';
 import 'package:cash_compass/features/categories/bloc/categories_event.dart';
 import 'package:cash_compass/features/categories/bloc/categories_state.dart';
 import 'package:cash_compass/features/categories/data/categories_repository.dart';
@@ -50,12 +50,11 @@ class CategoriesBloc extends Bloc<CategoriesEvent, CategoriesState> {
     await _load(emit);
   }
 
-  /// Sends a change to the server, then reloads the list.
   Future<void> _changeAndReload(
     Emitter<CategoriesState> emit,
     Future<void> Function() change,
   ) async {
-    emit(state.copyWith()); // clears the previous error
+    emit(state.copyWith());
     try {
       await change();
     } on ApiException catch (error) {

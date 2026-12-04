@@ -1,5 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:cash_compass/core/api/api_exception.dart';
+import 'package:cash_compass/core/error/exceptions.dart';
 import 'package:cash_compass/features/recurring/bloc/recurring_bloc.dart';
 import 'package:cash_compass/features/recurring/data/recurring_payment.dart';
 import 'package:cash_compass/features/recurring/data/recurring_repository.dart';
