@@ -1,11 +1,11 @@
-import 'package:cash_compass/features/accounts/data/accounts_repository.dart';
+import 'package:cash_compass/features/accounts/domain/repositories/accounts_repository.dart';
 import 'package:cash_compass/features/analytics/data/analytics_repository.dart';
 import 'package:cash_compass/features/auth/bloc/auth_bloc.dart';
 import 'package:cash_compass/features/auth/data/auth_repository.dart';
-import 'package:cash_compass/features/budgets/data/budgets_repository.dart';
+import 'package:cash_compass/features/budgets/domain/repositories/budgets_repository.dart';
 import 'package:cash_compass/features/categories/domain/repositories/categories_repository.dart';
-import 'package:cash_compass/features/goals/data/goals_repository.dart';
-import 'package:cash_compass/features/recurring/data/recurring_repository.dart';
+import 'package:cash_compass/features/goals/domain/repositories/goals_repository.dart';
+import 'package:cash_compass/features/recurring/domain/repositories/recurring_repository.dart';
 import 'package:cash_compass/features/stipend/data/stipend_repository.dart';
 import 'package:cash_compass/features/transactions/domain/repositories/transactions_repository.dart';
 import 'package:cash_compass/router/app_router.dart';

@@ -1,8 +1,8 @@
 import 'package:cash_compass/core/ui/confirm_dialog.dart';
 import 'package:cash_compass/core/ui/formatters.dart';
 import 'package:cash_compass/features/auth/bloc/auth_bloc.dart';
-import 'package:cash_compass/features/goals/ui/goals_screen.dart';
-import 'package:cash_compass/features/recurring/ui/recurring_screen.dart';
+import 'package:cash_compass/features/goals/presentation/pages/goals_screen.dart';
+import 'package:cash_compass/features/recurring/presentation/pages/recurring_screen.dart';
 import 'package:cash_compass/features/stipend/ui/stipend_settings_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -32,7 +32,6 @@ class ProfileScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
-      // Shows an error if saving the stipend settings failed
       body: BlocListener<AuthBloc, AuthState>(
         listenWhen: (previous, current) =>
             current.errorMessage != null &&

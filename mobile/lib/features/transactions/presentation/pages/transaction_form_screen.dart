@@ -1,7 +1,7 @@
 import 'package:cash_compass/core/ui/category_style.dart';
 import 'package:cash_compass/core/ui/confirm_dialog.dart';
 import 'package:cash_compass/core/ui/formatters.dart';
-import 'package:cash_compass/features/accounts/data/account.dart';
+import 'package:cash_compass/features/accounts/domain/entities/account.dart';
 import 'package:cash_compass/features/categories/domain/entities/category.dart';
 import 'package:cash_compass/features/transactions/domain/entities/transaction.dart';
 import 'package:flutter/material.dart';
