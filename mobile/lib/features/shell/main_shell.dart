@@ -5,8 +5,12 @@ import 'package:cash_compass/features/analytics/data/analytics_repository.dart';
 import 'package:cash_compass/features/auth/bloc/auth_bloc.dart';
 import 'package:cash_compass/features/budgets/bloc/budgets_bloc.dart';
 import 'package:cash_compass/features/budgets/data/budgets_repository.dart';
-import 'package:cash_compass/features/categories/bloc/categories_bloc.dart';
-import 'package:cash_compass/features/categories/data/categories_repository.dart';
+import 'package:cash_compass/features/categories/presentation/bloc/categories_bloc.dart';
+import 'package:cash_compass/features/categories/domain/repositories/categories_repository.dart';
+import 'package:cash_compass/features/categories/domain/usecases/add_category.dart';
+import 'package:cash_compass/features/categories/domain/usecases/delete_category.dart';
+import 'package:cash_compass/features/categories/domain/usecases/get_categories.dart';
+import 'package:cash_compass/features/categories/domain/usecases/update_category.dart';
 import 'package:cash_compass/features/goals/bloc/goals_bloc.dart';
 import 'package:cash_compass/features/goals/data/goals_repository.dart';
 import 'package:cash_compass/features/recurring/bloc/recurring_bloc.dart';
@@ -47,9 +51,15 @@ class MainShell extends StatelessWidget {
                 ..add(const AccountsRequested()),
         ),
         BlocProvider(
-          create: (context) =>
-              CategoriesBloc(context.read<CategoriesRepository>())
-                ..add(const CategoriesRequested()),
+          create: (context) {
+            final repository = context.read<CategoriesRepository>();
+            return CategoriesBloc(
+              getCategories: GetCategories(repository),
+              addCategory: AddCategory(repository),
+              updateCategory: UpdateCategory(repository),
+              deleteCategory: DeleteCategory(repository),
+            )..add(const CategoriesRequested());
+          },
         ),
         BlocProvider(
           create: (context) =>
@@ -85,8 +95,7 @@ class MainShell extends StatelessWidget {
       
       child: MultiBlocListener(
         listeners: [
-          // A transaction changed -> balances, limits, analytics
-          // and the daily budget changed too
+
           BlocListener<TransactionsBloc, TransactionsState>(
             listenWhen: (previous, current) =>
                 previous.changeCount != current.changeCount,
@@ -95,7 +104,6 @@ class MainShell extends StatelessWidget {
               context.read<BudgetsBloc>().add(const BudgetsRequested());
               context.read<AnalyticsBloc>().add(const AnalyticsRequested());
               context.read<StipendBloc>().add(const StipendRequested());
-              // The saving pace for goals may change too
               context.read<GoalsBloc>().add(const GoalsRequested());
             },
           ),

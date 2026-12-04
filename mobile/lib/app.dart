@@ -3,7 +3,7 @@ import 'package:cash_compass/features/analytics/data/analytics_repository.dart';
 import 'package:cash_compass/features/auth/bloc/auth_bloc.dart';
 import 'package:cash_compass/features/auth/data/auth_repository.dart';
 import 'package:cash_compass/features/budgets/data/budgets_repository.dart';
-import 'package:cash_compass/features/categories/data/categories_repository.dart';
+import 'package:cash_compass/features/categories/domain/repositories/categories_repository.dart';
 import 'package:cash_compass/features/goals/data/goals_repository.dart';
 import 'package:cash_compass/features/recurring/data/recurring_repository.dart';
 import 'package:cash_compass/features/stipend/data/stipend_repository.dart';

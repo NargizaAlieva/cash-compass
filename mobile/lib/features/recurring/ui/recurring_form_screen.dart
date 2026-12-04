@@ -2,7 +2,7 @@ import 'package:cash_compass/core/ui/category_style.dart';
 import 'package:cash_compass/core/ui/confirm_dialog.dart';
 import 'package:cash_compass/core/ui/formatters.dart';
 import 'package:cash_compass/features/accounts/data/account.dart';
-import 'package:cash_compass/features/categories/data/category.dart';
+import 'package:cash_compass/features/categories/domain/entities/category.dart';
 import 'package:cash_compass/features/recurring/data/recurring_payment.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';

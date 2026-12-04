@@ -10,7 +10,7 @@ import 'package:cash_compass/features/analytics/ui/daily_bar_chart.dart';
 import 'package:cash_compass/features/analytics/ui/impulse_block.dart';
 import 'package:cash_compass/features/analytics/ui/spending_heatmap.dart';
 import 'package:cash_compass/features/analytics/ui/what_if_block.dart';
-import 'package:cash_compass/features/categories/bloc/categories_bloc.dart';
+import 'package:cash_compass/features/categories/presentation/bloc/categories_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -35,7 +35,6 @@ class AnalyticsScreen extends StatelessWidget {
         },
         builder: (context, state) {
           final data = state.data;
-          // Old data of another month must not be shown under the new title
           final hasDataForMonth = data != null &&
               data.month == DateFormat('yyyy-MM').format(state.month);
 
@@ -65,7 +64,6 @@ class AnalyticsScreen extends StatelessWidget {
   }
 }
 
-/// ‹  November 2026  ›
 class _MonthSwitcher extends StatelessWidget {
   const _MonthSwitcher({required this.state});
 
@@ -95,7 +93,6 @@ class _MonthSwitcher extends StatelessWidget {
         IconButton(
           tooltip: 'Next month',
           icon: const Icon(Icons.chevron_right),
-          // There is nothing to analyze in the future
           onPressed:
               isCurrent ? null : () => bloc.add(const AnalyticsMonthShifted(1)),
         ),
@@ -132,7 +129,6 @@ class _AnalyticsContent extends StatelessWidget {
             _NumberCard(
               label: 'Left',
               value: formatMoney(data.net),
-              // Spent more than earned this month
               color: data.net < 0 ? Theme.of(context).colorScheme.error : null,
             ),
           ],
@@ -217,7 +213,6 @@ class _NumberCard extends StatelessWidget {
   }
 }
 
-/// Average per day, forecast and change vs last month.
 class _Overview extends StatelessWidget {
   const _Overview({required this.data});
 

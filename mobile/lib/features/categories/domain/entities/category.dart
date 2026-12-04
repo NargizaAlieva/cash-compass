@@ -2,6 +2,8 @@ import 'package:equatable/equatable.dart';
 
 enum CategoryKind { expense, income }
 
+/// A category of transactions, e.g. "Food" or "Stipend".
+/// Plain Dart: it knows nothing about JSON or the server.
 class Category extends Equatable {
   const Category({
     required this.id,
@@ -11,22 +13,12 @@ class Category extends Equatable {
     required this.color,
   });
 
-  factory Category.fromJson(Map<String, dynamic> json) => Category(
-        id: json['id'] as int,
-        name: json['name'] as String,
-        kind: CategoryKind.values.byName(json['kind'] as String),
-        icon: json['icon'] as String,
-        color: json['color'] as String,
-      );
-
   final int id;
   final String name;
   final CategoryKind kind;
 
-  /// Icon name, e.g. "restaurant" (see core/ui/category_style.dart).
   final String icon;
 
-  /// Color in "#RRGGBB" format.
   final String color;
 
   @override

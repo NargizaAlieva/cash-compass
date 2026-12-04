@@ -1,7 +1,7 @@
 import 'package:cash_compass/core/ui/formatters.dart';
 import 'package:cash_compass/features/analytics/data/month_analytics.dart';
 import 'package:cash_compass/features/analytics/ui/analytics_section.dart';
-import 'package:cash_compass/features/categories/data/category.dart';
+import 'package:cash_compass/features/categories/domain/entities/category.dart';
 import 'package:cash_compass/features/goals/bloc/goals_bloc.dart';
 import 'package:cash_compass/features/goals/data/goal.dart';
 import 'package:flutter/material.dart';

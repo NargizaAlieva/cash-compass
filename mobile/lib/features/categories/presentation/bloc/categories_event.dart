@@ -1,4 +1,4 @@
-import 'package:cash_compass/features/categories/data/category.dart';
+import 'package:cash_compass/features/categories/domain/entities/category.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class CategoriesEvent extends Equatable {
@@ -8,7 +8,6 @@ sealed class CategoriesEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Load (or reload) categories from the server.
 final class CategoriesRequested extends CategoriesEvent {
   const CategoriesRequested();
 }

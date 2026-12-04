@@ -1,8 +1,7 @@
 import 'package:cash_compass/core/ui/category_style.dart';
-import 'package:cash_compass/features/categories/data/category.dart';
+import 'package:cash_compass/features/categories/domain/entities/category.dart';
 import 'package:flutter/material.dart';
 
-/// What the user entered in the category dialog.
 class CategoryFormResult {
   const CategoryFormResult({
     required this.name,
@@ -38,8 +37,9 @@ class _CategoryFormDialog extends StatefulWidget {
 
 class _CategoryFormDialogState extends State<_CategoryFormDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final _nameController =
-      TextEditingController(text: widget.category?.name);
+  late final _nameController = TextEditingController(
+    text: widget.category?.name,
+  );
   late String _icon = widget.category?.icon ?? 'category';
   late String _color = widget.category?.color ?? categoryColors.first;
 

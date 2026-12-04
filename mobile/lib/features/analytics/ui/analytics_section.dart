@@ -1,8 +1,7 @@
 import 'package:cash_compass/core/ui/category_style.dart';
-import 'package:cash_compass/features/categories/data/category.dart';
+import 'package:cash_compass/features/categories/domain/entities/category.dart';
 import 'package:flutter/material.dart';
 
-/// A card with a title. Every block on the Analytics screen uses it.
 class AnalyticsSection extends StatelessWidget {
   const AnalyticsSection({super.key, required this.title, required this.child});
 
@@ -28,8 +27,6 @@ class AnalyticsSection extends StatelessWidget {
   }
 }
 
-/// Name, color and icon of a category by its id.
-/// The server sends only ids, so the names come from CategoriesBloc.
 ({String name, Color color, IconData icon}) categoryLook(
   List<Category> categories,
   int? categoryId,

@@ -1,10 +1,9 @@
 import 'package:cash_compass/core/ui/formatters.dart';
 import 'package:cash_compass/features/analytics/data/month_analytics.dart';
 import 'package:cash_compass/features/analytics/ui/analytics_section.dart';
-import 'package:cash_compass/features/categories/data/category.dart';
+import 'package:cash_compass/features/categories/domain/entities/category.dart';
 import 'package:flutter/material.dart';
 
-/// Categories where the user spent more or less than last month.
 class CategoryChangesBlock extends StatelessWidget {
   const CategoryChangesBlock({
     super.key,
@@ -17,7 +16,6 @@ class CategoryChangesBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The server already sorted them: the biggest change first
     final visible = changes.where((c) => c.change != 0).take(5).toList();
     if (visible.isEmpty) {
       return const Text('Same as last month');
@@ -39,7 +37,6 @@ class CategoryChangesBlock extends StatelessWidget {
               '${formatMoney(item.previous)} → ${formatMoney(item.current)}',
             ),
             trailing: Text(
-              // Spending more is bad (red), spending less is good (green)
               '${item.change > 0 ? '+' : '−'}${formatMoney(item.change.abs())}',
               style: theme.textTheme.titleSmall?.copyWith(
                 color: item.change > 0

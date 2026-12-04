@@ -1,14 +1,13 @@
 import 'package:cash_compass/core/ui/category_style.dart';
 import 'package:cash_compass/core/ui/formatters.dart';
 import 'package:cash_compass/features/accounts/bloc/accounts_bloc.dart';
-import 'package:cash_compass/features/categories/bloc/categories_bloc.dart';
+import 'package:cash_compass/features/categories/presentation/bloc/categories_bloc.dart';
 import 'package:cash_compass/features/transactions/data/transaction.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 const _incomeColor = Color(0xFF2E7D32);
 
-/// One row: category icon, name, account, note and the amount.
 class TransactionTile extends StatelessWidget {
   const TransactionTile({super.key, required this.transaction, this.onTap});
 
@@ -18,7 +17,6 @@ class TransactionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // The transaction only has ids, so we look up names in the other Blocs
     final accounts = context.select((AccountsBloc bloc) => bloc.state.accounts);
     final categories =
         context.select((CategoriesBloc bloc) => bloc.state.categories);

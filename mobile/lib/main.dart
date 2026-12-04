@@ -3,7 +3,8 @@ import 'package:cash_compass/core/network/api_client.dart';
 import 'package:cash_compass/core/storage/token_storage.dart';
 import 'package:cash_compass/features/accounts/data/accounts_repository.dart';
 import 'package:cash_compass/features/auth/data/auth_repository.dart';
-import 'package:cash_compass/features/categories/data/categories_repository.dart';
+import 'package:cash_compass/features/categories/data/datasources/categories_remote_data_source.dart';
+import 'package:cash_compass/features/categories/data/repositories/categories_repository_impl.dart';
 import 'package:cash_compass/features/goals/data/goals_repository.dart';
 import 'package:cash_compass/features/recurring/data/recurring_repository.dart';
 import 'package:cash_compass/features/transactions/data/transactions_repository.dart';
@@ -22,7 +23,9 @@ void main() {
     CashCompassApp(
       authRepository: AuthRepository(apiClient, tokenStorage),
       accountsRepository: AccountsRepository(apiClient),
-      categoriesRepository: CategoriesRepository(apiClient),
+      categoriesRepository: CategoriesRepositoryImpl(
+        CategoriesRemoteDataSourceImpl(apiClient),
+      ),
       transactionsRepository: TransactionsRepository(apiClient),
       budgetsRepository: BudgetsRepository(apiClient),
       analyticsRepository: AnalyticsRepository(apiClient),
