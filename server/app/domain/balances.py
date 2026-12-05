@@ -1,6 +1,9 @@
+from decimal import Decimal
+
+
 def balance_changes(
-    kind: str, amount: float, account_id: int, to_account_id: int | None, sign: int = 1
-) -> dict[int, float]:
+    kind: str, amount: Decimal, account_id: int, to_account_id: int | None, sign: int = 1
+) -> dict[int, Decimal]:
     """How a transaction changes balances: {account_id: +/- amount}.
 
     sign=1 applies the transaction (when it is created),

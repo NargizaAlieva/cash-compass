@@ -16,6 +16,10 @@ Either<ValidationFailure, GoalDraft> checkGoal(GoalDraft draft) {
   if (draft.savedAmount < 0 || draft.savedAmount > maxAmount) {
     return const Left(ValidationFailure('Enter a saved amount from 0'));
   }
+  final notCents = checkCents(draft.savedAmount);
+  if (notCents != null) {
+    return Left(notCents);
+  }
   return Right(
     GoalDraft(
       name: draft.name.trim(),

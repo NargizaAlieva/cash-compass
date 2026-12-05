@@ -2,18 +2,20 @@ from datetime import date as Date
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.money import MoneyIn
+
 
 class RecurringIn(BaseModel):
     name: str = Field(min_length=1, max_length=50)
-    amount: float = Field(gt=0, le=1_000_000_000)
+    amount: MoneyIn = Field(gt=0, le=1_000_000_000)
     account_id: int
-    category_id: int  # must be an expense category
+    category_id: int
     day_of_month: int = Field(ge=1, le=31)
 
 
 class RecurringUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=50)
-    amount: float | None = Field(default=None, gt=0, le=1_000_000_000)
+    amount: MoneyIn | None = Field(default=None, gt=0, le=1_000_000_000)
     account_id: int | None = None
     category_id: int | None = None
     day_of_month: int | None = Field(default=None, ge=1, le=31)
@@ -34,6 +36,6 @@ class RecurringOut(BaseModel):
 
 
 class RecurringSummary(BaseModel):
-    items: list[RecurringOut]  # the next payment first
-    monthly_total: float  # active payments only
+    items: list[RecurringOut]
+    monthly_total: float
     yearly_total: float

@@ -1,11 +1,13 @@
 import math
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal
 
+from app.domain.money import ZERO
 from app.domain.months import add_months
 
 
-def average_saving(months: list[tuple[float, float]]) -> float:
+def average_saving(months: list[tuple[Decimal, Decimal]]) -> Decimal:
     """Average of (income - expense) over months given as (income, expense).
 
     Months without any money moving (before the user started) are skipped,
@@ -13,20 +15,20 @@ def average_saving(months: list[tuple[float, float]]) -> float:
     """
     savings = [income - expense for income, expense in months if income or expense]
     if not savings:
-        return 0.0
-    return max(sum(savings) / len(savings), 0.0)
+        return ZERO
+    return max(sum(savings, ZERO) / len(savings), ZERO)
 
 
 @dataclass(frozen=True)
 class GoalForecast:
-    percent: float
+    percent: Decimal
     achieved: bool
     months_left: int | None
     forecast_date: date | None
 
 
 def forecast_goal(
-    target_amount: float, saved_amount: float, monthly_saving: float, today: date
+    target_amount: Decimal, saved_amount: Decimal, monthly_saving: Decimal, today: date
 ) -> GoalForecast:
     """When the goal is reached if the user keeps saving [monthly_saving] a month."""
     remaining = max(target_amount - saved_amount, 0)

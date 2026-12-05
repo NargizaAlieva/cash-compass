@@ -204,6 +204,17 @@ of separate domain entities. Full Clean Architecture would map every table to a
 plain dataclass as well. For a server of this size that doubles the models with
 no gain, so only the rules in `domain/` use plain dataclasses.
 
+### Money
+
+Money is exact everywhere on the server: `Numeric(12, 2)` in the database
+(`models/money.py`), `Decimal` in the domain, services and repositories. A
+float cannot hold 0.1 exactly, so a hundred small purchases could leave a
+balance like 999.9999999. Input amounts go through `MoneyIn`
+(`schemas/money.py`), which rounds them to tyiyn half up (`domain/money.py`,
+`to_cents`). SQLite returns sums of NUMERIC columns as float, so the
+repositories round every sum back to an exact `Decimal`. Answers still send
+amounts as JSON numbers, so the app reads them as before.
+
 ## Plan and status
 
 Every stage is its own branch and pull request, and every pull request keeps
@@ -378,3 +389,28 @@ a service, a service in a repository, a router in a model): every one breaks
 the build. With the rule tests on both sides, every layer of the project is
 now tested: domain rules, use cases with fakes, repositories, API, Blocs and
 the router of the app.
+
+## Final features
+
+| Feature | What | Status |
+|---|---|---|
+| F1 | Money as exact numbers (`Decimal`, `Numeric(12, 2)`) | ✅ done |
+| F2 | Bank statement import (CSV, then PDF) | ⬜ |
+| F3 | AI assistant behind a port, key only on the server | ⬜ |
+| F4 | Offline mode: local cache and a queue of changes | ⬜ |
+| F5 | README, slides, defense notes (stage 14) | ⬜ |
+
+F1: migration `0005_money_numeric` turns the seven money columns from
+`double precision` into `numeric(12, 2)`, rounding what is stored
+(`round(x::numeric, 2)`), and can be rolled back. Checked on PostgreSQL 17:
+0.1 + 0.2 stored as float became 0.30, `alembic check` finds no difference
+with the models. The domain, repositories, ports and services use `Decimal`
+and `ZERO` instead of `float` and `0.0`; money results are rounded half up to
+tyiyn, percents stay rounded to 0.1. The app checks the same rule before
+sending: `checkCents` in `core/domain/rules.dart` stops an amount with more than
+2 digits after the point, in transactions, accounts, budgets, recurring
+payments, goals and the stipend. Nothing changes in the router: the rule lives
+in the use cases, and the screens show its `ValidationFailure` as before.
+`tests/test_money.py` (10 tests) and `test/core/rules_test.dart` cover the
+rule. 159 server tests and 157 Flutter tests pass; the demo data gives the same
+numbers as before (balance 39,650, saving 5,770 a month).

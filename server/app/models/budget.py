@@ -1,7 +1,10 @@
+from decimal import Decimal
+
 from sqlalchemy import ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
+from app.models.money import Money
 
 
 class Budget(Base):
@@ -12,10 +15,10 @@ class Budget(Base):
     """
 
     __tablename__ = "budgets"
-    # One limit per category
+
     __table_args__ = (UniqueConstraint("user_id", "category_id"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     category_id: Mapped[int] = mapped_column(ForeignKey("categories.id"))
-    limit_amount: Mapped[float]
+    limit_amount: Mapped[Decimal] = mapped_column(Money)

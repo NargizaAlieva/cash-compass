@@ -1,9 +1,11 @@
 import datetime as dt
+from decimal import Decimal
 
 from sqlalchemy import Date, DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
+from app.models.money import Money
 
 
 class RecurringPayment(Base):
@@ -17,12 +19,12 @@ class RecurringPayment(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     name: Mapped[str] = mapped_column(String(50))
-    amount: Mapped[float]
+    amount: Mapped[Decimal] = mapped_column(Money)
     account_id: Mapped[int] = mapped_column(ForeignKey("accounts.id"))
     category_id: Mapped[int] = mapped_column(ForeignKey("categories.id"))
-    day_of_month: Mapped[int]  # 1-31, 31 in a short month = its last day
-    next_date: Mapped[dt.date] = mapped_column(Date)  # when it is charged next time
-    is_active: Mapped[bool] = mapped_column(default=True)  # False = paused
+    day_of_month: Mapped[int]
+    next_date: Mapped[dt.date] = mapped_column(Date)
+    is_active: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: dt.datetime.now(dt.timezone.utc)
     )
