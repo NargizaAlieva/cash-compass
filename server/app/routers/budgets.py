@@ -1,15 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends, Query, status
 
-from app.core.database import get_db
-from app.core.deps import get_current_user
-from app.models.budget import Budget
 from app.models.user import User
-from app.repositories.budgets import BudgetRepository
-from app.routers.categories import get_own_category
+from app.providers import budget_service, get_current_user
 from app.schemas.budget import MONTH_PATTERN, BudgetsOverview, BudgetSet
-from app.services.budgets import budgets_overview
-from app.domain.months import current_month
+from app.services.budgets import BudgetService
 
 router = APIRouter(prefix="/budgets", tags=["budgets"])
 
@@ -21,42 +15,27 @@ def get_budgets(
         pattern=MONTH_PATTERN,
         description="Month like 2026-11. Default: current month",
     ),
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+    service: BudgetService = Depends(budget_service),
 ):
-    return budgets_overview(db, current_user.id, month or current_month())
+    return service.overview(user.id, month)
 
 
 @router.put("/{category_id}", response_model=BudgetsOverview)
 def set_budget(
     category_id: int,
     data: BudgetSet,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+    service: BudgetService = Depends(budget_service),
 ):
     """Create the limit for a category, or change it if it already exists."""
-    budgets = BudgetRepository(db)
-    category = get_own_category(category_id, current_user, db)
-    if category.kind != "expense":
-        raise HTTPException(422, "Limits can be set only for expense categories")
-
-    budget = budgets.for_category(current_user.id, category_id)
-    if budget is None:
-        budget = budgets.add(Budget(user_id=current_user.id, category_id=category_id))
-    budget.limit_amount = data.limit_amount
-    budgets.commit()
-    return budgets_overview(db, current_user.id, current_month())
+    return service.set_limit(user.id, category_id, data)
 
 
 @router.delete("/{category_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_budget(
     category_id: int,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+    service: BudgetService = Depends(budget_service),
 ):
-    budgets = BudgetRepository(db)
-    budget = budgets.for_category(current_user.id, category_id)
-    if budget is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Limit not found")
-    budgets.delete(budget)
-    budgets.commit()
+    service.remove_limit(user.id, category_id)

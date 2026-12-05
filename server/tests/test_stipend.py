@@ -6,7 +6,7 @@ from app.core.database import get_db
 from app.main import app
 from app.models.user import User
 from app.domain.stipend import next_stipend_date
-from app.services.stipend import stipend_allowance
+from app.providers import stipend_service
 
 
 @pytest.mark.parametrize(
@@ -52,7 +52,7 @@ def user_with_money(client, auth_headers):
     user_id = client.get("/auth/me", headers=auth_headers).json()["id"]
 
     def allowance(today):
-        return stipend_allowance(db, db.get(User, user_id), today=today)
+        return stipend_service(db).allowance(db.get(User, user_id), today=today)
 
     return spend, allowance
 

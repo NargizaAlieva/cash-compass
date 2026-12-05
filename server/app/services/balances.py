@@ -1,13 +1,10 @@
-from sqlalchemy.orm import Session
-
 from app.domain.balances import balance_changes
 from app.models.transaction import Transaction
-from app.repositories.accounts import AccountRepository
+from app.services.ports import Accounts
 
 
-def apply_to_balances(db: Session, transaction: Transaction, sign: int = 1) -> None:
+def apply_to_balances(accounts: Accounts, transaction: Transaction, sign: int = 1) -> None:
     """Change account balances because of a transaction (see domain.balances)."""
-    accounts = AccountRepository(db)
     changes = balance_changes(
         transaction.kind,
         transaction.amount,

@@ -8,8 +8,8 @@ from app.models.recurring_payment import RecurringPayment
 from app.models.user import User
 from app.domain.months import next_monthly_date
 from app.services import recurring as recurring_service
-from app.services.recurring import process_due_payments
-from app.services.stipend import stipend_allowance
+from app.providers import recurring_service as make_recurring_service
+from app.providers import stipend_service
 
 
 @pytest.mark.parametrize(
@@ -78,9 +78,9 @@ def test_due_payment_becomes_an_expense_once(client, auth_headers, setup, frozen
     payment = add_payment(client, auth_headers, setup).json()
     set_next_date(setup, payment["id"], date(2026, 11, 3))
 
-    created = process_due_payments(setup["db"], setup["user_id"], today=date(2026, 11, 12))
+    created = make_recurring_service(setup["db"]).process_due(setup["user_id"], today=date(2026, 11, 12))
     assert created == 1
-    assert process_due_payments(setup["db"], setup["user_id"], today=date(2026, 11, 12)) == 0
+    assert make_recurring_service(setup["db"]).process_due(setup["user_id"], today=date(2026, 11, 12)) == 0
 
     transactions = client.get("/transactions", headers=auth_headers).json()
     charged = [t for t in transactions if t["recurring_payment_id"] == payment["id"]]
@@ -92,7 +92,7 @@ def test_missed_months_are_all_charged(client, auth_headers, setup):
     payment = add_payment(client, auth_headers, setup, day_of_month=31).json()
     set_next_date(setup, payment["id"], date(2026, 9, 30))
 
-    created = process_due_payments(setup["db"], setup["user_id"], today=date(2026, 11, 30))
+    created = make_recurring_service(setup["db"]).process_due(setup["user_id"], today=date(2026, 11, 30))
     assert created == 3
     dates = sorted(
         t["date"] for t in client.get("/transactions", headers=auth_headers).json()
@@ -105,14 +105,14 @@ def test_paused_payment_is_not_charged(client, auth_headers, setup):
     payment = add_payment(client, auth_headers, setup).json()
     client.put(f"/recurring/{payment['id']}", headers=auth_headers, json={"is_active": False})
     set_next_date(setup, payment["id"], date(2026, 11, 3))
-    assert process_due_payments(setup["db"], setup["user_id"], today=date(2026, 11, 12)) == 0
+    assert make_recurring_service(setup["db"]).process_due(setup["user_id"], today=date(2026, 11, 12)) == 0
     assert client.get("/recurring", headers=auth_headers).json()["monthly_total"] == 0
 
 
 def test_resuming_does_not_charge_the_paused_months(client, auth_headers, setup):
     payment = add_payment(client, auth_headers, setup).json()
     client.put(f"/recurring/{payment['id']}", headers=auth_headers, json={"is_active": False})
-    set_next_date(setup, payment["id"], date(2025, 1, 3))  # paused long ago
+    set_next_date(setup, payment["id"], date(2025, 1, 3))
     body = client.put(
         f"/recurring/{payment['id']}", headers=auth_headers, json={"is_active": True}
     ).json()
@@ -122,7 +122,7 @@ def test_resuming_does_not_charge_the_paused_months(client, auth_headers, setup)
 def test_delete_keeps_created_expenses(client, auth_headers, setup, frozen_today):
     payment = add_payment(client, auth_headers, setup).json()
     set_next_date(setup, payment["id"], date(2026, 11, 3))
-    process_due_payments(setup["db"], setup["user_id"], today=date(2026, 11, 12))
+    make_recurring_service(setup["db"]).process_due(setup["user_id"], today=date(2026, 11, 12))
 
     assert client.delete(f"/recurring/{payment['id']}", headers=auth_headers).status_code == 204
     transactions = client.get("/transactions", headers=auth_headers).json()
@@ -155,6 +155,6 @@ def test_stipend_budget_puts_money_aside_for_payments(client, auth_headers, setu
     set_next_date(setup, payment["id"], date(2026, 11, 20))
 
     db = setup["db"]
-    result = stipend_allowance(db, db.get(User, setup["user_id"]), today=date(2026, 11, 12))
+    result = stipend_service(db).allowance(db.get(User, setup["user_id"]), today=date(2026, 11, 12))
     assert result.reserved_for_payments == 13000
     assert result.daily_allowance == round((100000 - 13000) / 13, 2)
