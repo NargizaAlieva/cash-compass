@@ -137,7 +137,7 @@ class _AnalyticsContent extends StatelessWidget {
         const SizedBox(height: 12),
         AnalyticsSection(title: 'Overview', child: _Overview(data: data)),
         AnalyticsSection(
-          title: 'AI advice',
+          title: 'Tips for this month',
           child: MonthAdviceCard(month: DateTime.parse('${data.month}-01')),
         ),
         AnalyticsSection(

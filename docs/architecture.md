@@ -480,9 +480,10 @@ transfers, at most 100 notes); `QuickAddBloc` and `MonthAdviceBloc`, created
 by their routes. GoRouter has a new route inside the History tab,
 `/history/quick-add`: it closes with the suggestion, and the form opens at
 `/history/transaction/new` with a `TransactionPrefill` passed as `extra`, so
-saving goes through `TransactionsBloc` as usual. Analytics shows an "AI
-advice" section loaded only by a button, because every answer of the AI
-costs money. The import screen has "Suggest categories", handled by
+saving goes through `TransactionsBloc` as usual. Analytics shows a "Tips for
+this month" section loaded only by a button, because every answer of the AI
+costs money; the title stays neutral, and a label under the tips says who
+answered. The import screen has "Suggest categories", handled by
 `StatementImportBloc` with the `SuggestCategories` use case; a category the
 user picks while waiting is kept. Checked live on PostgreSQL without a key:
 4 of 5 test phrases fully understood, advice from the real numbers of the
