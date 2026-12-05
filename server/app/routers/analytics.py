@@ -7,7 +7,7 @@ from app.models.user import User
 from app.schemas.analytics import MonthAnalytics
 from app.schemas.budget import MONTH_PATTERN
 from app.services.analytics import month_analytics
-from app.services.months import current_month
+from app.domain.months import current_month
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
 

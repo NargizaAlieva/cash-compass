@@ -9,7 +9,7 @@ from app.repositories.budgets import BudgetRepository
 from app.routers.categories import get_own_category
 from app.schemas.budget import MONTH_PATTERN, BudgetsOverview, BudgetSet
 from app.services.budgets import budgets_overview
-from app.services.months import current_month
+from app.domain.months import current_month
 
 router = APIRouter(prefix="/budgets", tags=["budgets"])
 

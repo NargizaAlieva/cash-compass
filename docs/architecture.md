@@ -219,7 +219,7 @@ all tests green and the app running.
 | 8 | Dependency injection: `injection_container.dart` | ✅ done |
 | 9 | Layer tests, router tests and the import check | ✅ done |
 | 10 | Server: `repositories/` | ✅ done |
-| 11 | Server: `domain/` | ⬜ |
+| 11 | Server: `domain/` | ✅ done |
 | 12 | Server: thin routers, services as use cases | ⬜ |
 | 13 | Server: domain tests, `import-linter` in CI | ⬜ |
 | 14 | README, slides, defense notes | ⬜ |
@@ -337,3 +337,16 @@ nothing. The API stays the same: the 127 API tests pass unchanged, and
 `tests/test_repositories.py` adds 4 tests of the owner filter and the sums.
 131 server tests pass. Commits still happen in the routers; stage 12 moves
 them into the services.
+
+Stage 11: the rules of the server moved to `server/app/domain/`, plain Python
+that imports only the standard library: `months` (month ranges, the day of
+month that does not exist in short months), `balances` (how a transaction
+changes balances), `budgets` (limit levels), `goals` (average saving and the
+forecast date), `anomalies` (median and MAD detector), `analytics` (pace,
+forecast, changes), `stipend` (next stipend, daily allowance) and `recurring`
+(missed charges, never charging twice in one month). Results are frozen
+dataclasses; the services turn them into Pydantic schemas. The services now
+only load data through the repositories, call these rules and save:
+`services/months.py` and `services/anomalies.py` are gone, and the rule for a
+new day of a regular payment left the router. `tests/test_domain.py` checks
+the rules without a server in 14 tests (0.1 s). 145 server tests pass.

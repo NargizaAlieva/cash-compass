@@ -8,9 +8,9 @@ from pydantic import BaseModel
 class CategoryAmount(BaseModel):
     """How much was spent in one category (for the pie chart)."""
 
-    category_id: int | None  # None = expense without a category
+    category_id: int | None
     amount: float
-    percent: float  # share of all expenses this month
+    percent: float
 
 
 class DayAmount(BaseModel):
@@ -26,7 +26,7 @@ class CategoryChange(BaseModel):
     category_id: int | None
     current: float
     previous: float
-    change: float  # current - previous, negative = spent less
+    change: float
 
 
 class ImpulseStats(BaseModel):
@@ -34,34 +34,32 @@ class ImpulseStats(BaseModel):
 
     amount: float
     count: int
-    percent: float  # share of all expenses this month
+    percent: float
 
 
 class Anomaly(BaseModel):
-    """Unusual spending found by the detector (see services/anomalies.py)."""
+    """Unusual spending found by the detector (see domain/anomalies.py)."""
 
-    kind: Literal["purchase", "category"]  # one big purchase / a whole category
+    kind: Literal["purchase", "category"]
     category_id: int | None
-    transaction_id: int | None = None  # only for "purchase"
-    date: Date | None = None  # only for "purchase"
+    transaction_id: int | None = None
+    date: Date | None = None
     amount: float
-    usual: float  # usual purchase / usual month for this category
-    times: float  # amount / usual, e.g. 4.2
+    usual: float
+    times: float
 
 
 class MonthAnalytics(BaseModel):
     month: str
     income: float
     expense: float
-    net: float  # income - expense
+    net: float
     avg_daily_expense: float
-    # Expected expenses at the end of the month, only for the current month
     forecast_expense: float | None
     previous_expense: float
-    # % change vs previous month, None if the previous month had no expenses
     expense_change_percent: float | None
     by_category: list[CategoryAmount]
-    daily: list[DayAmount]  # every day of the month, also days with 0
+    daily: list[DayAmount]
     category_changes: list[CategoryChange]
     impulse: ImpulseStats
-    anomalies: list[Anomaly]  # the most unusual first, at most 5
+    anomalies: list[Anomaly]
