@@ -400,7 +400,7 @@ the router of the app.
 | F1 | Money as exact numbers (`Decimal`, `Numeric(12, 2)`) | ✅ done |
 | F2 | Bank statement import (CSV; PDF when a real statement is available) | ✅ done |
 | F3 | AI assistant behind a port, key only on the server | ✅ done |
-| F4 | Offline mode: local cache and a queue of changes | ⬜ |
+| F4 | Offline mode: local cache and a queue of changes | ✅ done |
 | F5 | README, slides, defense notes (stage 14) | ⬜ |
 
 F1: migration `0005_money_numeric` turns the seven money columns from
@@ -489,3 +489,43 @@ user picks while waiting is kept. Checked live on PostgreSQL without a key:
 4 of 5 test phrases fully understood, advice from the real numbers of the
 demo month, no transaction created. 204 server tests and 200 Flutter tests
 pass.
+
+F4: offline mode lives in the data layer, so the domain and the screens
+barely change. `core/storage/local_store.dart` keeps JSON on the device
+(`shared_preferences`, which also works on the web), and
+`withOfflineFallback` in `core/error/guard.dart` asks the server first and,
+on a `NetworkException`, returns what was saved last time. Accounts,
+categories and transactions are saved after every successful load; the user
+is saved too, so the app opens offline instead of the login screen. Budgets,
+analytics, the stipend, goals and regular payments are calculated by the
+server and are not cached: offline they show their usual error.
+
+A transaction added offline goes to a queue in
+`TransactionsLocalDataSource` with a negative id, so it never meets an id
+of the server. `getTransactions` returns a `TransactionsSnapshot`: the
+saved and pending transactions by date, and `isOffline`. A pending
+transaction can be changed or deleted offline (the repository sees the
+negative id and changes the queue). `SyncPendingTransactions` sends the
+queue oldest first and takes each sent one off at once; without internet it
+stops and the rest waits. A transaction the server refuses (e.g. its
+category was deleted) keeps the reason (`syncError`) and is not sent again
+until the user fixes it in the form. Two syncs at the same time share one
+run, and changes of the queue take turns, so nothing is sent twice or lost.
+`TransactionsBloc` syncs before every load; the other screens reload only
+when the server really changed (`changeCount`), so offline they keep the
+saved data instead of showing errors. Home and History show an
+`OfflineBanner` with Retry, History also has pull to refresh, and a pending
+transaction says "Not sent yet". Logout and a new login clear everything
+saved; the logout dialog warns when unsent transactions would be lost.
+
+Known limits: balances do not change until a pending transaction is sent
+(the server calculates them), and if the internet drops after the server
+saved a transaction but before the answer came, it can be sent twice. An
+idempotency key would fix the second one.
+
+Checked live in the web build against a local server on PostgreSQL: after
+the server was stopped, a reload opened the app with the saved balance
+(39,650) and history and the offline banner; a transaction of 180 added
+offline was shown as "Not sent yet" and survived another reload; after the
+server was started, Retry sent it, the balance became 39,470, and the
+database has exactly one such transaction. 222 Flutter tests pass.

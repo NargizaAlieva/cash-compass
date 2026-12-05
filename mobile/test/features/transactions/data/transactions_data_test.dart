@@ -1,5 +1,6 @@
 import 'package:cash_compass/core/error/exceptions.dart';
 import 'package:cash_compass/core/error/failures.dart';
+import 'package:cash_compass/features/transactions/data/datasources/transactions_local_data_source.dart';
 import 'package:cash_compass/features/transactions/data/datasources/transactions_remote_data_source.dart';
 import 'package:cash_compass/features/transactions/data/models/transaction_model.dart';
 import 'package:cash_compass/features/transactions/data/repositories/transactions_repository_impl.dart';
@@ -7,6 +8,8 @@ import 'package:cash_compass/features/transactions/domain/entities/transaction.d
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../../helpers/memory_store.dart';
 
 class MockRemoteDataSource extends Mock
     implements TransactionsRemoteDataSource {}
@@ -74,7 +77,10 @@ void main() {
 
     setUp(() {
       remote = MockRemoteDataSource();
-      repository = TransactionsRepositoryImpl(remote);
+      repository = TransactionsRepositoryImpl(
+        remote,
+        TransactionsLocalDataSourceImpl(MemoryStore()),
+      );
     });
 
     test('returns entities, newest 200 by default', () async {
@@ -83,7 +89,7 @@ void main() {
 
       final result = await repository.getTransactions();
 
-      expect(result.getRight().toNullable()!.single.id, 7);
+      expect(result.getRight().toNullable()!.transactions.single.id, 7);
     });
 
     test('a server error becomes ServerFailure with its text', () async {

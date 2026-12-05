@@ -1,5 +1,6 @@
 import 'package:cash_compass/core/error/exceptions.dart';
 import 'package:cash_compass/core/error/failures.dart';
+import 'package:cash_compass/features/categories/data/datasources/categories_local_data_source.dart';
 import 'package:cash_compass/features/categories/data/datasources/categories_remote_data_source.dart';
 import 'package:cash_compass/features/categories/data/models/category_model.dart';
 import 'package:cash_compass/features/categories/data/repositories/categories_repository_impl.dart';
@@ -7,6 +8,8 @@ import 'package:cash_compass/features/categories/domain/entities/category.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../../helpers/memory_store.dart';
 
 class MockRemoteDataSource extends Mock implements CategoriesRemoteDataSource {}
 
@@ -44,7 +47,21 @@ void main() {
 
     setUp(() {
       remote = MockRemoteDataSource();
-      repository = CategoriesRepositoryImpl(remote);
+      repository = CategoriesRepositoryImpl(
+        remote,
+        CategoriesLocalDataSourceImpl(MemoryStore()),
+      );
+    });
+
+    test('offline the categories from the last time are shown', () async {
+      when(() => remote.getCategories())
+          .thenAnswer((_) async => [CategoryModel.fromJson(foodJson)]);
+      await repository.getCategories();
+      when(() => remote.getCategories()).thenThrow(const NetworkException());
+
+      final result = await repository.getCategories();
+
+      expect(result.getRight().toNullable(), [food]);
     });
 
     test('returns entities on success', () async {

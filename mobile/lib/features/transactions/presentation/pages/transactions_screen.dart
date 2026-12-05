@@ -4,6 +4,7 @@ import 'package:cash_compass/features/assistant/presentation/pages/open_quick_ad
 import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
 import 'package:cash_compass/features/transactions/domain/entities/transaction.dart';
 import 'package:cash_compass/features/transactions/presentation/pages/open_transaction_form.dart';
+import 'package:cash_compass/features/transactions/presentation/widgets/offline_banner.dart';
 import 'package:cash_compass/features/transactions/presentation/widgets/transaction_tile.dart';
 import 'package:cash_compass/router/app_routes.dart';
 import 'package:flutter/material.dart';
@@ -65,6 +66,10 @@ class TransactionsScreen extends StatelessWidget {
           final visible = state.visibleTransactions;
           return Column(
             children: [
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12),
+                child: OfflineBanner(),
+              ),
               _KindFilter(selected: state.kindFilter),
               Expanded(
                 child: visible.isEmpty
@@ -74,7 +79,16 @@ class TransactionsScreen extends StatelessWidget {
                           textAlign: TextAlign.center,
                         ),
                       )
-                    : _GroupedByDay(transactions: visible),
+                    : RefreshIndicator(
+                        onRefresh: () {
+                          final bloc = context.read<TransactionsBloc>()
+                            ..add(const TransactionsRequested());
+                          return bloc.stream.firstWhere(
+                            (s) => s.status != TransactionsStatus.loading,
+                          );
+                        },
+                        child: _GroupedByDay(transactions: visible),
+                      ),
               ),
             ],
           );

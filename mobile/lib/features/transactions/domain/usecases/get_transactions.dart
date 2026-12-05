@@ -4,12 +4,12 @@ import 'package:cash_compass/features/transactions/domain/entities/transaction.d
 import 'package:cash_compass/features/transactions/domain/repositories/transactions_repository.dart';
 import 'package:fpdart/fpdart.dart';
 
-class GetTransactions extends UseCase<List<Transaction>, NoParams> {
+class GetTransactions extends UseCase<TransactionsSnapshot, NoParams> {
   const GetTransactions(this._repository);
 
   final TransactionsRepository _repository;
 
   @override
-  Future<Either<Failure, List<Transaction>>> call(NoParams params) =>
+  Future<Either<Failure, TransactionsSnapshot>> call(NoParams params) =>
       _repository.getTransactions();
 }

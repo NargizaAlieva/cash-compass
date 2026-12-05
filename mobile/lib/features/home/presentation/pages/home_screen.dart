@@ -3,6 +3,7 @@ import 'package:cash_compass/features/accounts/presentation/widgets/total_balanc
 import 'package:cash_compass/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
 import 'package:cash_compass/features/transactions/presentation/pages/open_transaction_form.dart';
+import 'package:cash_compass/features/transactions/presentation/widgets/offline_banner.dart';
 import 'package:cash_compass/features/transactions/presentation/widgets/transaction_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,6 +38,7 @@ class HomeScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
         children: [
+          const OfflineBanner(),
           Text('Hello, ${name ?? ''}!', style: theme.textTheme.headlineSmall),
           const SizedBox(height: 16),
           const StipendCard(),

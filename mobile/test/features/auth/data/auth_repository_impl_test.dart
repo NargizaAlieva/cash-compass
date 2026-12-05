@@ -31,6 +31,9 @@ void main() {
     repository = AuthRepositoryImpl(remote: remote, local: local);
     when(() => local.saveToken(any())).thenAnswer((_) async {});
     when(() => local.deleteToken()).thenAnswer((_) async {});
+    when(() => local.saveUser(any())).thenAnswer((_) async {});
+    when(() => local.readUser()).thenAnswer((_) async => null);
+    when(() => local.clearCache()).thenAnswer((_) async {});
   });
 
   test('login saves the token, then loads the user', () async {
@@ -46,7 +49,12 @@ void main() {
     final user = result.getRight().toNullable()!;
     expect(user.stipendDay, 25);
     expect(user.stipendAmount, 1500.0);
-    verifyInOrder([() => local.saveToken('token-123'), () => remote.getMe()]);
+    verifyInOrder([
+      () => local.clearCache(),
+      () => local.saveToken('token-123'),
+      () => remote.getMe(),
+      () => local.saveUser(meJson),
+    ]);
   });
 
   test(
@@ -105,5 +113,44 @@ void main() {
   test('logout deletes the token', () async {
     expect(await repository.logout(), const Right<Failure, Unit>(unit));
     verify(() => local.deleteToken()).called(1);
+  });
+
+  group('offline', () {
+    test('the app opens with the user from the last time', () async {
+      when(() => local.readToken()).thenAnswer((_) async => 'token-123');
+      when(() => remote.getMe()).thenThrow(const NetworkException());
+      when(() => local.readUser()).thenAnswer((_) async => meJson);
+
+      final result = await repository.restoreSession();
+
+      expect(result.getRight().toNullable()!.name, 'Aizada');
+      verifyNever(() => local.deleteToken());
+    });
+
+    test('without a saved user it is a NetworkFailure', () async {
+      when(() => local.readToken()).thenAnswer((_) async => 'token-123');
+      when(() => remote.getMe()).thenThrow(const NetworkException());
+
+      final result = await repository.restoreSession();
+
+      expect(result.getLeft().toNullable(), isA<NetworkFailure>());
+    });
+
+    test('an expired token forgets the saved data too', () async {
+      when(() => local.readToken()).thenAnswer((_) async => 'old');
+      when(() => remote.getMe()).thenThrow(const UnauthorizedException());
+
+      final result = await repository.restoreSession();
+
+      expect(result, const Right<Failure, User?>(null));
+      verify(() => local.clearCache()).called(1);
+    });
+
+    test('logout forgets the saved data', () async {
+      await repository.logout();
+
+      verify(() => local.deleteToken()).called(1);
+      verify(() => local.clearCache()).called(1);
+    });
   });
 }

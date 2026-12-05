@@ -58,6 +58,10 @@ clear spending analytics, and one simple answer every morning:
   with Claude (`claude-opus-5-5`); without a key, after an error or past 30 answers a day, plain
   rules answer instead, and the app always says which one answered. Advice sends only totals and
   category names, never your notes.
+- **Offline mode** — without internet the app still opens with the last balances, categories
+  and history, and new transactions can be added: they wait on the phone, marked "Not sent yet",
+  and are sent when the internet is back (Retry, pull to refresh or any reload). A transaction the
+  server refuses keeps the reason and waits for you to fix it.
 - **Unusual spending detector** — finds a purchase far above what is usual for its category
   (median + 3·MAD, robust to old outliers) and categories whose month is 1.5× the usual one.
 
@@ -111,7 +115,7 @@ The rules, the folder structure, the error handling and the progress of each sta
 
 | Part | Tools |
 |---|---|
-| Mobile | Flutter, `flutter_bloc`, `go_router`, `fpdart`, `equatable`, `dio`, `flutter_secure_storage`, `fl_chart`, `intl` |
+| Mobile | Flutter, `flutter_bloc`, `go_router`, `fpdart`, `equatable`, `dio`, `flutter_secure_storage`, `shared_preferences`, `fl_chart`, `intl` |
 | Mobile tests | `flutter_test`, `bloc_test`, `mocktail` |
 | Server | Python 3.13, FastAPI, SQLAlchemy 2, Pydantic, PyJWT, bcrypt |
 | Database | SQLite locally, PostgreSQL in production, Alembic migrations |
@@ -211,7 +215,7 @@ cd server
 
 cd mobile
 flutter analyze
-flutter test                            # 200 tests
+flutter test                            # 222 tests
 ```
 
 Both run automatically in GitHub Actions on every push and pull request.

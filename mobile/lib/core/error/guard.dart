@@ -12,3 +12,18 @@ Future<Either<Failure, T>> guardApiCall<T>(Future<T> Function() call) async {
     return Left(error.toFailure());
   }
 }
+
+Future<T> withOfflineFallback<T>(
+  Future<T> Function() online,
+  Future<T?> Function() offline,
+) async {
+  try {
+    return await online();
+  } on NetworkException {
+    final saved = await offline();
+    if (saved == null) {
+      rethrow;
+    }
+    return saved;
+  }
+}
