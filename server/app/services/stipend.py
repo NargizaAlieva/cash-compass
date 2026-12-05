@@ -1,12 +1,11 @@
 import calendar
 from datetime import date
 
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models.account import Account
-from app.models.transaction import Transaction
 from app.models.user import User
+from app.repositories.accounts import AccountRepository
+from app.repositories.transactions import TransactionRepository
 from app.schemas.stipend import StipendAllowance
 from app.services.recurring import reserved_before
 
@@ -32,23 +31,11 @@ def stipend_allowance(db: Session, user: User, today: date | None = None) -> Sti
         return StipendAllowance(configured=False)
 
     next_date = next_stipend_date(user.stipend_day, today)
-    # Today counts as a day to live; the stipend day itself does not
     days_left = (next_date - today).days
 
-    balance = db.scalar(
-        select(func.coalesce(func.sum(Account.balance), 0)).where(Account.user_id == user.id)
-    )
-    spent_today = db.scalar(
-        select(func.coalesce(func.sum(Transaction.amount), 0)).where(
-            Transaction.user_id == user.id,
-            Transaction.kind == "expense",
-            Transaction.date == today,
-        )
-    )
+    balance = AccountRepository(db).total_balance(user.id)
+    spent_today = TransactionRepository(db).spent_on(user.id, today)
 
-    # Money we had this morning, shared equally between the days left.
-    # This way the daily number stays the same during the day,
-    # and "left today" goes down with every purchase.
     money_this_morning = balance + spent_today
     reserved = reserved_before(db, user.id, next_date)
     daily = max(money_this_morning - reserved, 0) / days_left

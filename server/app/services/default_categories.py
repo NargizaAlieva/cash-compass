@@ -1,8 +1,8 @@
 from sqlalchemy.orm import Session
 
 from app.models.category import Category
+from app.repositories.categories import CategoryRepository
 
-# (name, kind, icon, color) - icon names match Flutter's Material Icons
 DEFAULT_CATEGORIES = [
     ("Food", "expense", "restaurant", "#EF6C00"),
     ("Groceries", "expense", "shopping_cart", "#43A047"),
@@ -23,5 +23,6 @@ DEFAULT_CATEGORIES = [
 
 def create_default_categories(db: Session, user_id: int) -> None:
     """Give a new user a ready set of categories. They can edit or delete them."""
+    categories = CategoryRepository(db)
     for name, kind, icon, color in DEFAULT_CATEGORIES:
-        db.add(Category(user_id=user_id, name=name, kind=kind, icon=icon, color=color))
+        categories.add(Category(user_id=user_id, name=name, kind=kind, icon=icon, color=color))

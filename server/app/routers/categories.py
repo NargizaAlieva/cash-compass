@@ -1,14 +1,14 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import get_current_user
-from app.models.budget import Budget
 from app.models.category import Category
-from app.models.recurring_payment import RecurringPayment
-from app.models.transaction import Transaction
 from app.models.user import User
+from app.repositories.budgets import BudgetRepository
+from app.repositories.categories import CategoryRepository
+from app.repositories.recurring import RecurringRepository
+from app.repositories.transactions import TransactionRepository
 from app.schemas.category import CategoryCreate, CategoryKind, CategoryOut, CategoryUpdate
 
 router = APIRouter(prefix="/categories", tags=["categories"])
@@ -16,8 +16,8 @@ router = APIRouter(prefix="/categories", tags=["categories"])
 
 def get_own_category(category_id: int, user: User, db: Session) -> Category:
     """Find the category and make sure it belongs to this user."""
-    category = db.get(Category, category_id)
-    if category is None or category.user_id != user.id:
+    category = CategoryRepository(db).get_own(user.id, category_id)
+    if category is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Category not found")
     return category
 
@@ -26,14 +26,7 @@ def ensure_name_is_free(
     db: Session, user_id: int, kind: str, name: str, exclude_id: int | None = None
 ) -> None:
     """Two categories of the same kind cannot have the same name."""
-    query = select(Category).where(
-        Category.user_id == user_id,
-        Category.kind == kind,
-        func.lower(Category.name) == name.lower(),
-    )
-    if exclude_id is not None:
-        query = query.where(Category.id != exclude_id)
-    if db.scalar(query) is not None:
+    if CategoryRepository(db).name_taken(user_id, kind, name, exclude_id):
         raise HTTPException(status.HTTP_409_CONFLICT, "Category with this name already exists")
 
 
@@ -43,10 +36,7 @@ def list_categories(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    query = select(Category).where(Category.user_id == current_user.id)
-    if kind is not None:
-        query = query.where(Category.kind == kind)
-    return db.scalars(query.order_by(Category.id)).all()
+    return CategoryRepository(db).list_own(current_user.id, kind)
 
 
 @router.post("", response_model=CategoryOut, status_code=status.HTTP_201_CREATED)
@@ -55,12 +45,11 @@ def create_category(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    categories = CategoryRepository(db)
     ensure_name_is_free(db, current_user.id, data.kind, data.name)
-    category = Category(user_id=current_user.id, **data.model_dump())
-    db.add(category)
-    db.commit()
-    db.refresh(category)
-    return category
+    category = categories.add(Category(user_id=current_user.id, **data.model_dump()))
+    categories.commit()
+    return categories.refresh(category)
 
 
 @router.put("/{category_id}", response_model=CategoryOut)
@@ -70,14 +59,14 @@ def update_category(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    categories = CategoryRepository(db)
     category = get_own_category(category_id, current_user, db)
     if data.name is not None:
         ensure_name_is_free(db, current_user.id, category.kind, data.name, exclude_id=category.id)
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(category, field, value)
-    db.commit()
-    db.refresh(category)
-    return category
+    categories.commit()
+    return categories.refresh(category)
 
 
 @router.delete("/{category_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -86,19 +75,17 @@ def delete_category(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    categories = CategoryRepository(db)
     category = get_own_category(category_id, current_user, db)
-    used = db.scalar(
-        select(Transaction.id).where(Transaction.category_id == category.id).limit(1)
-    )
-    if used is not None:
+    if TransactionRepository(db).uses_category(category.id):
         raise HTTPException(
             status.HTTP_409_CONFLICT, "Category is used by transactions. Delete them first."
         )
-    if db.scalar(select(RecurringPayment.id).where(RecurringPayment.category_id == category.id)):
+    if RecurringRepository(db).uses_category(category.id):
         raise HTTPException(
             status.HTTP_409_CONFLICT, "Category is used by a regular payment. Delete it first."
         )
-    # The limit of this category is not needed anymore
-    db.execute(delete(Budget).where(Budget.category_id == category.id))
-    db.delete(category)
-    db.commit()
+
+    BudgetRepository(db).delete_for_category(category.id)
+    categories.delete(category)
+    categories.commit()

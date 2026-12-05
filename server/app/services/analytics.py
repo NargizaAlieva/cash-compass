@@ -1,9 +1,8 @@
 from datetime import date, timedelta
 
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models.transaction import Transaction
+from app.repositories.transactions import TransactionRepository
 from app.schemas.analytics import (
     CategoryAmount,
     CategoryChange,
@@ -25,55 +24,21 @@ def percent_of(part: float, whole: float) -> float:
     return round(part / whole * 100, 1) if whole else 0.0
 
 
-def _in_month(user_id: int, month: str):
-    """SQL conditions: this user's transactions inside the month."""
-    start, end = month_range(month)
-    return (
-        Transaction.user_id == user_id,
-        Transaction.date >= start,
-        Transaction.date < end,
-    )
-
-
 def totals_by_kind(db: Session, user_id: int, month: str) -> dict[str, float]:
     """{"income": ..., "expense": ...}. Transfers are not income or spending."""
-    rows = db.execute(
-        select(Transaction.kind, func.sum(Transaction.amount))
-        .where(*_in_month(user_id, month), Transaction.kind != "transfer")
-        .group_by(Transaction.kind)
-    ).all()
-    totals = {"income": 0.0, "expense": 0.0}
-    totals.update({kind: amount for kind, amount in rows})
-    return totals
+    return TransactionRepository(db).totals_by_kind(user_id, *month_range(month))
 
 
 def expense_by_category(db: Session, user_id: int, month: str) -> dict[int | None, float]:
-    rows = db.execute(
-        select(Transaction.category_id, func.sum(Transaction.amount))
-        .where(*_in_month(user_id, month), Transaction.kind == "expense")
-        .group_by(Transaction.category_id)
-    ).all()
-    return {category_id: amount for category_id, amount in rows}
+    return TransactionRepository(db).expense_by_category(user_id, *month_range(month))
 
 
 def expense_by_day(db: Session, user_id: int, month: str) -> dict[date, float]:
-    rows = db.execute(
-        select(Transaction.date, func.sum(Transaction.amount))
-        .where(*_in_month(user_id, month), Transaction.kind == "expense")
-        .group_by(Transaction.date)
-    ).all()
-    return {day: amount for day, amount in rows}
+    return TransactionRepository(db).expense_by_day(user_id, *month_range(month))
 
 
 def impulse_stats(db: Session, user_id: int, month: str, expense: float) -> ImpulseStats:
-    amount, count = db.execute(
-        select(func.coalesce(func.sum(Transaction.amount), 0), func.count())
-        .where(
-            *_in_month(user_id, month),
-            Transaction.kind == "expense",
-            Transaction.is_impulsive.is_(True),
-        )
-    ).one()
+    amount, count = TransactionRepository(db).impulse_totals(user_id, *month_range(month))
     return ImpulseStats(amount=amount, count=count, percent=percent_of(amount, expense))
 
 
@@ -87,7 +52,6 @@ def month_analytics(
     totals = totals_by_kind(db, user_id, month)
     expense = totals["expense"]
 
-    # Pie chart: biggest category first
     by_category_raw = expense_by_category(db, user_id, month)
     by_category = sorted(
         (
@@ -102,7 +66,6 @@ def month_analytics(
         reverse=True,
     )
 
-    # Every day of the month, so the chart and heatmap have no gaps
     per_day = expense_by_day(db, user_id, month)
     days_in_month = (end - start).days
     daily = [
@@ -110,8 +73,6 @@ def month_analytics(
         for day in (start + timedelta(days=i) for i in range(days_in_month))
     ]
 
-    # For the current month count only the days that already passed
-    # (and only expenses up to today, in case some are dated in the future)
     is_current = start <= today < end
     if is_current:
         days_passed = (today - start).days + 1
@@ -122,7 +83,6 @@ def month_analytics(
     avg_daily = spent_so_far / days_passed
     forecast = round(avg_daily * days_in_month, 2) if is_current else None
 
-    # Compare with the previous month
     prev_month = previous_month(month)
     prev_expense = totals_by_kind(db, user_id, prev_month)["expense"]
     change_percent = (
@@ -140,12 +100,11 @@ def month_analytics(
             )
             for category_id in by_category_raw.keys() | prev_by_category.keys()
         ),
-        # The biggest change (up or down) first
+
         key=lambda item: abs(item.change),
         reverse=True,
     )
 
-    # Unusual spending: single purchases and whole categories
     months_before = [prev_month]
     for _ in range(2):
         months_before.append(previous_month(months_before[-1]))
