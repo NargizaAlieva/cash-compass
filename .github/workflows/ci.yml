@@ -32,4 +32,6 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements.txt
+
+      - run: lint-imports
       - run: pytest

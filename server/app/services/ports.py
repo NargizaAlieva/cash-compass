@@ -14,7 +14,7 @@ from app.models.goal import Goal
 from app.models.recurring_payment import RecurringPayment
 from app.models.transaction import Transaction
 from app.models.user import User
-from app.repositories.transactions import TransactionFilter
+from app.domain.filters import TransactionFilter
 
 
 class Store[M](Protocol):

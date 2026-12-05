@@ -1,24 +1,10 @@
-from dataclasses import dataclass
 from datetime import date
 
 from sqlalchemy import func, or_, select, update
 
+from app.domain.filters import TransactionFilter
 from app.models.transaction import Transaction
 from app.repositories.base import Repository
-
-
-@dataclass(frozen=True)
-class TransactionFilter:
-    """Filters of GET /transactions. None means "do not filter by this"."""
-
-    date_from: date | None = None
-    date_to: date | None = None
-    kind: str | None = None
-    account_id: int | None = None
-    category_id: int | None = None
-    q: str | None = None
-    limit: int = 100
-    offset: int = 0
 
 
 class TransactionRepository(Repository[Transaction]):
@@ -38,7 +24,7 @@ class TransactionRepository(Repository[Transaction]):
         if f.kind is not None:
             query = query.where(Transaction.kind == f.kind)
         if f.account_id is not None:
-            # A transfer shows up for both accounts
+
             query = query.where(
                 or_(
                     Transaction.account_id == f.account_id,

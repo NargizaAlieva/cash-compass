@@ -5,7 +5,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
-import app.models  # noqa: F401 - registers all tables
+import app.models
 from app.core.database import Base
 from app.models.account import Account
 from app.models.category import Category
@@ -13,7 +13,8 @@ from app.models.transaction import Transaction
 from app.models.user import User
 from app.repositories.accounts import AccountRepository
 from app.repositories.categories import CategoryRepository
-from app.repositories.transactions import TransactionFilter, TransactionRepository
+from app.domain.filters import TransactionFilter
+from app.repositories.transactions import TransactionRepository
 from app.repositories.users import UserRepository
 
 
