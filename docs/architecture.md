@@ -217,7 +217,7 @@ all tests green and the app running.
 | 6 | Analytics, Stipend | ✅ done |
 | 7 | Auth (its use cases drive the router redirect) | ✅ done |
 | 8 | Dependency injection: `injection_container.dart` | ✅ done |
-| 9 | Layer tests, router tests and the import check | ⬜ |
+| 9 | Layer tests, router tests and the import check | ✅ done |
 | 10 | Server: `repositories/` | ⬜ |
 | 11 | Server: `domain/` | ⬜ |
 | 12 | Server: thin routers, services as use cases | ⬜ |
@@ -309,3 +309,16 @@ and fails if `domain/` imports another layer, Flutter or Dio, if
 `presentation/` imports `data/` or the network, or if `data/` imports
 `presentation/`; `injection_container_test.dart` builds every Bloc from the
 container. 140 Flutter tests pass.
+
+Stage 9: tests that need the container. `test/router/shell_navigation_test.dart`
+puts fake Blocs into `sl` and drives the real router with a logged-in user:
+Home with five tabs, a tab of the bottom bar, a form inside the tab without
+the bottom bar, an id in the path for editing, an unknown id, and logout,
+which leads to /login and closes the Blocs of the shell. One of these tests
+found a crash: a form path opened before the accounts were loaded called
+`accounts.first` on an empty list. The router now shows "Add an account
+first" there, like the buttons already did. New layer tests:
+`guardApiCall` (value → `Right`, `ApiException` → `Left`, other errors are
+not hidden) and `GetStipendAllowance`. Every layer of every feature now has
+tests: use cases, models and repositories, Blocs, plus the router and the
+dependency rule. 151 Flutter tests pass.
