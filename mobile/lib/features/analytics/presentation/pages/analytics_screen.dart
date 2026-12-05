@@ -10,6 +10,7 @@ import 'package:cash_compass/features/analytics/presentation/widgets/daily_bar_c
 import 'package:cash_compass/features/analytics/presentation/widgets/impulse_block.dart';
 import 'package:cash_compass/features/analytics/presentation/widgets/spending_heatmap.dart';
 import 'package:cash_compass/features/analytics/presentation/widgets/what_if_block.dart';
+import 'package:cash_compass/features/assistant/presentation/widgets/month_advice_card.dart';
 import 'package:cash_compass/features/categories/presentation/bloc/categories_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -135,6 +136,10 @@ class _AnalyticsContent extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         AnalyticsSection(title: 'Overview', child: _Overview(data: data)),
+        AnalyticsSection(
+          title: 'Tips for this month',
+          child: MonthAdviceCard(month: DateTime.parse('${data.month}-01')),
+        ),
         AnalyticsSection(
           title: 'Unusual spending',
           child: AnomaliesBlock(

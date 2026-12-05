@@ -7,8 +7,12 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.ai.claude import ClaudeAssistant
+from app.ai.rules import RuleBasedAssistant
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.security import decode_access_token
+from app.domain.assistant import DailyLimit
 from app.models.user import User
 from app.repositories.accounts import AccountRepository
 from app.repositories.budgets import BudgetRepository
@@ -19,6 +23,7 @@ from app.repositories.transactions import TransactionRepository
 from app.repositories.users import UserRepository
 from app.services.accounts import AccountService
 from app.services.analytics import AnalyticsService
+from app.services.assistant import AssistantService
 from app.services.auth import AuthService
 from app.services.budgets import BudgetService
 from app.services.categories import CategoryService
@@ -29,6 +34,10 @@ from app.services.stipend import StipendService
 from app.services.transactions import TransactionService
 
 bearer_scheme = HTTPBearer(auto_error=False)
+
+# One client and one daily counter for the whole server.
+claude = ClaudeAssistant.with_key(settings.anthropic_api_key) if settings.anthropic_api_key else None
+ai_limit = DailyLimit(settings.ai_daily_limit)
 
 
 def auth_service(db: Session = Depends(get_db)) -> AuthService:
@@ -78,6 +87,16 @@ def recurring_service(db: Session = Depends(get_db)) -> RecurringService:
         TransactionRepository(db),
         AccountRepository(db),
         CategoryRepository(db),
+    )
+
+
+def assistant_service(db: Session = Depends(get_db)) -> AssistantService:
+    return AssistantService(
+        claude,
+        RuleBasedAssistant(),
+        ai_limit,
+        CategoryRepository(db),
+        AnalyticsService(TransactionRepository(db)),
     )
 
 

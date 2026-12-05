@@ -1,11 +1,14 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:cash_compass/features/accounts/domain/entities/account.dart';
+import 'package:cash_compass/features/assistant/domain/entities/assistant.dart';
+import 'package:cash_compass/features/assistant/domain/usecases/suggest_categories.dart';
 import 'package:cash_compass/features/categories/domain/entities/category.dart';
 import 'package:cash_compass/features/statement_import/domain/entities/statement.dart';
 import 'package:cash_compass/features/statement_import/domain/usecases/confirm_import.dart';
 import 'package:cash_compass/features/statement_import/domain/usecases/preview_statement.dart';
 import 'package:cash_compass/features/statement_import/presentation/bloc/statement_import_bloc.dart';
 import 'package:cash_compass/features/statement_import/presentation/pages/statement_import_screen.dart';
+import 'package:cash_compass/features/transactions/domain/entities/transaction.dart';
 import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,6 +22,8 @@ import '../fixtures.dart';
 class MockPreviewStatement extends Mock implements PreviewStatement {}
 
 class MockConfirmImport extends Mock implements ConfirmImport {}
+
+class MockSuggestCategories extends Mock implements SuggestCategories {}
 
 class MockTransactionsBloc
     extends MockBloc<TransactionsEvent, TransactionsState>
@@ -59,6 +64,7 @@ const categories = [
 void main() {
   late MockPreviewStatement previewStatement;
   late MockConfirmImport confirmImport;
+  late MockSuggestCategories suggestCategories;
   late MockTransactionsBloc transactionsBloc;
 
   setUpAll(() {
@@ -67,11 +73,15 @@ void main() {
     );
     registerFallbackValue(const ConfirmImportParams(accountId: 1, rows: []));
     registerFallbackValue(const TransactionsImported());
+    registerFallbackValue(
+      const SuggestCategoriesParams(kind: TransactionKind.expense, notes: []),
+    );
   });
 
   setUp(() {
     previewStatement = MockPreviewStatement();
     confirmImport = MockConfirmImport();
+    suggestCategories = MockSuggestCategories();
     transactionsBloc = MockTransactionsBloc();
     when(() => transactionsBloc.state).thenReturn(const TransactionsState());
     when(() => previewStatement(any())).thenAnswer((_) async => Right(preview));
@@ -91,6 +101,7 @@ void main() {
                 create: (_) => StatementImportBloc(
                   previewStatement: previewStatement,
                   confirmImport: confirmImport,
+                  suggestCategories: suggestCategories,
                 ),
                 child: StatementImportScreen(
                   accounts: const [card],
@@ -147,5 +158,32 @@ void main() {
     verify(() => transactionsBloc.add(const TransactionsImported())).called(1);
     expect(find.text('Imported 2 transactions'), findsOneWidget);
     expect(find.text('History'), findsOneWidget);
+  });
+
+  testWidgets('rows without a category can be filled by the assistant', (
+    tester,
+  ) async {
+    when(() => suggestCategories(any())).thenAnswer(
+      (_) async => const Right(
+        CategorySuggestions(categoryIds: [5], source: AssistantSource.claude),
+      ),
+    );
+    await pumpScreen(tester);
+    await tester.tap(find.text('Choose CSV file'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Suggest categories'));
+    await tester.pumpAndSettle();
+
+    final asked = verify(() => suggestCategories(captureAny())).captured;
+    expect(asked, [
+      const SuggestCategoriesParams(
+        kind: TransactionKind.expense,
+        notes: ['Unknown shop'],
+      ),
+    ]);
+    expect(find.text('Choose a category'), findsNothing);
+    expect(find.text('Suggest categories'), findsNothing);
+    expect(find.text('by AI'), findsOneWidget);
   });
 }

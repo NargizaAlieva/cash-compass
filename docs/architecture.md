@@ -185,6 +185,8 @@ server/app/
 │                  No sqlalchemy, no fastapi.
 ├── repositories/  all database queries, always filtered by the owner;
 │                  services get them as typing.Protocol (stage 12)
+├── ai/            adapters of the assistant port: Claude API and plain rules
+│                  (F3); services get them as typing.Protocol too
 ├── services/      use cases: load through repositories, apply domain rules, save
 ├── routers/       HTTP only: schema in, call a service, schema out
 ├── providers.py   builds the services of a request (like injection_container.dart)
@@ -194,9 +196,10 @@ server/app/
 
 Allowed directions: `routers → providers → services → repositories → models`,
 each layer only downwards. `domain` is used by every layer and imports
-nothing but the standard library. `import-linter` checks this in CI with four
+nothing but the standard library. `import-linter` checks this in CI with five
 contracts in `server/.importlinter`: the layers, a plain-Python domain,
-routers without SQL or repositories, services without HTTP or SQL. The API
+routers without SQL or repositories, services without HTTP or SQL, and AI
+adapters that only translate between the domain and the Claude API. The API
 tests stay as they are: they must pass after every stage.
 
 **A known simplification:** repositories return the SQLAlchemy models instead
@@ -396,7 +399,7 @@ the router of the app.
 |---|---|---|
 | F1 | Money as exact numbers (`Decimal`, `Numeric(12, 2)`) | ✅ done |
 | F2 | Bank statement import (CSV; PDF when a real statement is available) | ✅ done |
-| F3 | AI assistant behind a port, key only on the server | ⬜ |
+| F3 | AI assistant behind a port, key only on the server | ✅ done |
 | F4 | Offline mode: local cache and a queue of changes | ⬜ |
 | F5 | README, slides, defense notes (stage 14) | ⬜ |
 
@@ -446,3 +449,43 @@ change. Checked live on PostgreSQL with `docs/samples/statement_example.csv`:
 7 of 8 categories suggested, the balance changed by exactly the net of the
 file, and a second upload marked all 8 lines as duplicates. 189 server tests
 and 175 Flutter tests pass.
+
+F3: the assistant only suggests. A phrase like `кофе 180 вчера` becomes a
+draft for the transaction form, a month becomes two to four tips, statement
+lines without a category get one; the user checks everything and nothing is
+saved by the AI. On the server the service depends on a port,
+`Assistant` in `services/ports.py`, with two adapters in `app/ai/`:
+`ClaudeAssistant` (Claude API, model `claude-opus-5-5`, structured JSON
+output checked against a schema, low effort for short answers, server-side
+fallback to another model on a refusal) and `RuleBasedAssistant` (the plain
+rules of `domain/assistant.py`: amount, written date or "вчера", income
+words, the same keyword categories as the import). `AssistantService` asks
+Claude when a key is set and the user is under the daily limit (30 answers,
+`AI_DAILY_LIMIT`), and falls back to the rules on any error, so the
+feature works without a key and when the API is down.
+Every answer says which one answered (`source`), and the app shows it. What
+Claude returns is checked again: a category must be one of the user's of the
+right kind, an amount must be positive, a date must parse. Advice sends only
+totals and category names, not the notes of purchases. The key is read
+from `ANTHROPIC_API_KEY` on the server only; the app never sees it, and the
+tests use a fake client, never the real API. A fifth import-linter contract
+keeps `app.ai` away from the database, schemas and FastAPI, and keeps the
+`anthropic` package out of the domain, services and routers.
+
+In the app, `features/assistant/` has the three layers: entities
+`TransactionSuggestion`, `MonthAdvice`, `CategorySuggestions` and
+`AssistantSource`; use cases `SuggestTransaction` (an empty phrase or one over
+200 characters is not sent), `GetMonthAdvice` and `SuggestCategories` (no
+transfers, at most 100 notes); `QuickAddBloc` and `MonthAdviceBloc`, created
+by their routes. GoRouter has a new route inside the History tab,
+`/history/quick-add`: it closes with the suggestion, and the form opens at
+`/history/transaction/new` with a `TransactionPrefill` passed as `extra`, so
+saving goes through `TransactionsBloc` as usual. Analytics shows a "Tips for
+this month" section loaded only by a button, because every answer of the AI
+costs money; the title stays neutral, and a label under the tips says who
+answered. The import screen has "Suggest categories", handled by
+`StatementImportBloc` with the `SuggestCategories` use case; a category the
+user picks while waiting is kept. Checked live on PostgreSQL without a key:
+4 of 5 test phrases fully understood, advice from the real numbers of the
+demo month, no transaction created. 204 server tests and 200 Flutter tests
+pass.

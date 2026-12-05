@@ -1,5 +1,7 @@
 import 'package:cash_compass/features/accounts/presentation/bloc/accounts_bloc.dart';
 import 'package:cash_compass/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:cash_compass/features/assistant/presentation/bloc/month_advice_bloc.dart';
+import 'package:cash_compass/features/assistant/presentation/bloc/quick_add_bloc.dart';
 import 'package:cash_compass/features/auth/domain/repositories/auth_repository.dart';
 import 'package:cash_compass/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:cash_compass/features/budgets/presentation/bloc/budgets_bloc.dart';
@@ -28,8 +30,10 @@ void main() {
       sl<RecurringBloc>(),
       sl<GoalsBloc>(),
       sl<StatementImportBloc>(),
+      sl<QuickAddBloc>(),
+      sl<MonthAdviceBloc>(),
     ];
-    expect(blocs, hasLength(10));
+    expect(blocs, hasLength(12));
     for (final bloc in blocs) {
       bloc.close();
     }

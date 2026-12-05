@@ -15,7 +15,21 @@ from app.models.goal import Goal
 from app.models.recurring_payment import RecurringPayment
 from app.models.transaction import Transaction
 from app.models.user import User
+from app.domain.assistant import Advice, CategoryOption, MonthFacts, TransactionGuess
 from app.domain.filters import TransactionFilter
+
+
+class Assistant(Protocol):
+    """Suggestions in plain words. Implemented by app/ai: ClaudeAssistant
+    and RuleBasedAssistant. May raise AssistantUnavailable."""
+
+    def guess_transaction(
+        self, text: str, today: date, categories: list[CategoryOption]
+    ) -> TransactionGuess: ...
+    def month_advice(self, facts: MonthFacts) -> Advice: ...
+    def categorize(
+        self, kind: str, notes: list[str], categories: list[CategoryOption]
+    ) -> list[int | None]: ...
 
 
 class Store[M](Protocol):

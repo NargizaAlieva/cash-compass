@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:cash_compass/features/accounts/presentation/bloc/accounts_bloc.dart';
 import 'package:cash_compass/features/accounts/presentation/pages/accounts_screen.dart';
 import 'package:cash_compass/features/analytics/presentation/pages/analytics_screen.dart';
+import 'package:cash_compass/features/assistant/presentation/bloc/month_advice_bloc.dart';
+import 'package:cash_compass/features/assistant/presentation/bloc/quick_add_bloc.dart';
+import 'package:cash_compass/features/assistant/presentation/pages/quick_add_screen.dart';
 import 'package:cash_compass/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:cash_compass/features/auth/presentation/pages/auth_screen.dart';
 import 'package:cash_compass/features/categories/presentation/bloc/categories_bloc.dart';
@@ -17,6 +20,7 @@ import 'package:cash_compass/features/shell/presentation/main_shell.dart';
 import 'package:cash_compass/features/statement_import/presentation/bloc/statement_import_bloc.dart';
 import 'package:cash_compass/features/statement_import/presentation/pages/statement_import_screen.dart';
 import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
+import 'package:cash_compass/features/transactions/domain/entities/transaction_prefill.dart';
 import 'package:cash_compass/features/transactions/presentation/pages/transaction_form_screen.dart';
 import 'package:cash_compass/features/transactions/presentation/pages/transactions_screen.dart';
 import 'package:cash_compass/injection_container.dart';
@@ -75,6 +79,7 @@ GoRouter createRouter(AuthBloc authBloc) {
                 routes: [
                   _transactionRoute(),
                   GoRoute(path: 'import', builder: _statementImport),
+                  GoRoute(path: 'quick-add', builder: _quickAdd),
                 ],
               ),
             ],
@@ -83,7 +88,10 @@ GoRouter createRouter(AuthBloc authBloc) {
             routes: [
               GoRoute(
                 path: AppRoutes.analytics,
-                builder: (context, state) => const AnalyticsScreen(),
+                builder: (context, state) => BlocProvider(
+                  create: (_) => sl<MonthAdviceBloc>(),
+                  child: const AnalyticsScreen(),
+                ),
               ),
             ],
           ),
@@ -144,8 +152,17 @@ Widget _transactionForm(BuildContext context, GoRouterState state) {
     accounts: accounts,
     categories: context.read<CategoriesBloc>().state.categories,
     transaction: transaction,
+    prefill: switch (state.extra) {
+      final TransactionPrefill prefill when id == null => prefill,
+      _ => null,
+    },
   );
 }
+
+Widget _quickAdd(BuildContext context, GoRouterState state) => BlocProvider(
+  create: (_) => sl<QuickAddBloc>(),
+  child: const QuickAddScreen(),
+);
 
 Widget _statementImport(BuildContext context, GoRouterState state) {
   final accounts = context.read<AccountsBloc>().state.accounts;

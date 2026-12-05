@@ -4,6 +4,9 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:cash_compass/features/accounts/domain/entities/account.dart';
 import 'package:cash_compass/features/accounts/presentation/bloc/accounts_bloc.dart';
 import 'package:cash_compass/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:cash_compass/features/assistant/domain/entities/assistant.dart';
+import 'package:cash_compass/features/assistant/presentation/bloc/month_advice_bloc.dart';
+import 'package:cash_compass/features/assistant/presentation/bloc/quick_add_bloc.dart';
 import 'package:cash_compass/features/auth/domain/entities/user.dart';
 import 'package:cash_compass/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:cash_compass/features/auth/presentation/pages/auth_screen.dart';
@@ -56,6 +59,12 @@ class MockStatementImportBloc
     extends MockBloc<StatementImportEvent, StatementImportState>
     implements StatementImportBloc {}
 
+class MockQuickAddBloc extends MockBloc<QuickAddEvent, QuickAddState>
+    implements QuickAddBloc {}
+
+class MockMonthAdviceBloc extends MockBloc<MonthAdviceEvent, MonthAdviceState>
+    implements MonthAdviceBloc {}
+
 const aizada = User(id: 2, email: 'aizada@cashcompass.app', name: 'Aizada');
 
 const card = Account(
@@ -89,6 +98,7 @@ void main() {
   late StreamController<AuthState> authStates;
   late MockAccountsBloc accountsBloc;
   late GoRouter router;
+  late MockQuickAddBloc quickAddBloc;
 
   setUp(() async {
     await sl.reset();
@@ -155,6 +165,15 @@ void main() {
     sl.registerFactory<StatementImportBloc>(() {
       final bloc = MockStatementImportBloc();
       when(() => bloc.state).thenReturn(const StatementImportState());
+      return bloc;
+    });
+
+    quickAddBloc = MockQuickAddBloc();
+    when(() => quickAddBloc.state).thenReturn(const QuickAddState());
+    sl.registerFactory<QuickAddBloc>(() => quickAddBloc);
+    sl.registerFactory<MonthAdviceBloc>(() {
+      final bloc = MockMonthAdviceBloc();
+      when(() => bloc.state).thenReturn(const MonthAdviceState());
       return bloc;
     });
 
@@ -267,5 +286,42 @@ void main() {
 
     expect(find.byType(AuthScreen), findsOneWidget);
     verify(() => accountsBloc.close()).called(1);
+  });
+
+  testWidgets('quick add opens the form filled with the suggestion', (
+    tester,
+  ) async {
+    final suggestion = TransactionSuggestion(
+      kind: TransactionKind.expense,
+      amount: 180,
+      date: DateTime(2026, 12, 4),
+      categoryId: food.id,
+      note: 'coffee',
+      source: AssistantSource.rules,
+    );
+    whenListen(
+      quickAddBloc,
+      Stream.value(
+        QuickAddState(status: QuickAddStatus.ready, suggestion: suggestion),
+      ),
+      initialState: const QuickAddState(),
+    );
+    await pumpApp(tester);
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Quick add'));
+    await tester.pumpAndSettle();
+
+    expect(router.state.matchedLocation, AppRoutes.transaction('history'));
+    expect(find.text('New transaction'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, '180'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'coffee'), findsOneWidget);
+    final foodChip = find.widgetWithText(ChoiceChip, 'Food');
+    expect(tester.widget<ChoiceChip>(foodChip).selected, isTrue);
+    expect(
+      find.text('Filled by simple rules: check it and tap Save'),
+      findsOneWidget,
+    );
   });
 }

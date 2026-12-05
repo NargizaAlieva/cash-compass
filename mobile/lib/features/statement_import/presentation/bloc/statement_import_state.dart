@@ -1,3 +1,4 @@
+import 'package:cash_compass/features/assistant/domain/entities/assistant.dart';
 import 'package:cash_compass/features/statement_import/domain/entities/statement.dart';
 import 'package:equatable/equatable.dart';
 
@@ -10,6 +11,8 @@ class StatementImportState extends Equatable {
     this.selected = const {},
     this.createdCount = 0,
     this.errorMessage,
+    this.suggesting = false,
+    this.suggestedBy,
   });
 
   final StatementImportStatus status;
@@ -21,6 +24,13 @@ class StatementImportState extends Equatable {
   final int createdCount;
 
   final String? errorMessage;
+
+  final bool suggesting;
+
+  final AssistantSource? suggestedBy;
+
+  bool get hasRowsWithoutCategory =>
+      rows.any((row) => row.categoryId == null);
 
   List<StatementRow> get rows => preview?.rows ?? const [];
 
@@ -35,6 +45,8 @@ class StatementImportState extends Equatable {
     Set<int>? selected,
     int? createdCount,
     String? errorMessage,
+    bool? suggesting,
+    AssistantSource? suggestedBy,
   }) {
     return StatementImportState(
       status: status ?? this.status,
@@ -42,6 +54,8 @@ class StatementImportState extends Equatable {
       selected: selected ?? this.selected,
       createdCount: createdCount ?? this.createdCount,
       errorMessage: errorMessage,
+      suggesting: suggesting ?? this.suggesting,
+      suggestedBy: suggestedBy ?? this.suggestedBy,
     );
   }
 
@@ -52,5 +66,7 @@ class StatementImportState extends Equatable {
     selected,
     createdCount,
     errorMessage,
+    suggesting,
+    suggestedBy,
   ];
 }

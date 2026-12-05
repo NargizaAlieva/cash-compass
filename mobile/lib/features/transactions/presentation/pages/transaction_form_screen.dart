@@ -4,6 +4,7 @@ import 'package:cash_compass/core/ui/formatters.dart';
 import 'package:cash_compass/features/accounts/domain/entities/account.dart';
 import 'package:cash_compass/features/categories/domain/entities/category.dart';
 import 'package:cash_compass/features/transactions/domain/entities/transaction.dart';
+import 'package:cash_compass/features/transactions/domain/entities/transaction_prefill.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,12 +24,15 @@ class TransactionFormScreen extends StatefulWidget {
     required this.accounts,
     required this.categories,
     this.transaction,
+    this.prefill,
   });
 
   final List<Account> accounts;
   final List<Category> categories;
 
   final Transaction? transaction;
+
+  final TransactionPrefill? prefill;
 
   @override
   State<TransactionFormScreen> createState() => _TransactionFormScreenState();
@@ -38,20 +42,37 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
   final _formKey = GlobalKey<FormState>();
 
   late final Transaction? _old = widget.transaction;
+  late final TransactionPrefill? _prefill =
+      _old == null ? widget.prefill : null;
+  late final double? _startAmount = _old?.amount ?? _prefill?.amount;
   late final _amountController = TextEditingController(
-    text: _old == null ? '' : _amountToText(_old.amount),
+    text: _startAmount == null ? '' : _amountToText(_startAmount),
   );
-  late final _noteController = TextEditingController(text: _old?.note ?? '');
+  late final _noteController = TextEditingController(
+    text: _old?.note ?? _prefill?.note ?? '',
+  );
 
-  late TransactionKind _kind = _old?.kind ?? TransactionKind.expense;
+  late TransactionKind _kind =
+      _old?.kind ?? _prefill?.kind ?? TransactionKind.expense;
   late int? _accountId = _old?.accountId ?? widget.accounts.first.id;
   late int? _toAccountId = _old?.toAccountId;
-  late int? _categoryId = _old?.categoryId;
-  late DateTime _date = _old?.date ?? DateUtils.dateOnly(DateTime.now());
+  late int? _categoryId = _old?.categoryId ?? _prefilledCategory();
+  late DateTime _date =
+      _old?.date ?? DateUtils.dateOnly(_prefill?.date ?? DateTime.now());
   late bool _isImpulsive = _old?.isImpulsive ?? false;
   bool _showCategoryError = false;
 
   bool get _isEdit => _old != null;
+
+  int? _prefilledCategory() {
+    final id = _prefill?.categoryId;
+    final kind = _prefill?.kind == TransactionKind.income
+        ? CategoryKind.income
+        : CategoryKind.expense;
+    return widget.categories.any((c) => c.id == id && c.kind == kind)
+        ? id
+        : null;
+  }
 
   static String _amountToText(double amount) => amount == amount.roundToDouble()
       ? amount.toInt().toString()
