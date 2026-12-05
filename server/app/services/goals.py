@@ -1,7 +1,9 @@
 from dataclasses import asdict
 from datetime import date
+from decimal import Decimal
 
 from app.domain.goals import average_saving, forecast_goal
+from app.domain.money import to_cents
 from app.domain.months import current_month, month_range, months_before
 from app.models.goal import Goal
 from app.schemas.goal import GoalIn, GoalOut, GoalsOverview, GoalUpdate
@@ -9,7 +11,7 @@ from app.services.common import found
 from app.services.ports import Goals, Transactions
 
 
-def goal_out(goal: Goal, monthly_saving: float, today: date) -> GoalOut:
+def goal_out(goal: Goal, monthly_saving: Decimal, today: date) -> GoalOut:
     forecast = forecast_goal(goal.target_amount, goal.saved_amount, monthly_saving, today)
     return GoalOut(
         id=goal.id,
@@ -25,7 +27,7 @@ class GoalService:
         self.goals = goals
         self.transactions = transactions
 
-    def average_monthly_saving(self, user_id: int, today: date) -> float:
+    def average_monthly_saving(self, user_id: int, today: date) -> Decimal:
         """Average of (income - expenses) of the last 3 full months."""
         totals = [
             self.transactions.totals_by_kind(user_id, *month_range(month))
@@ -44,7 +46,7 @@ class GoalService:
         today = date.today()
         saving = self.average_monthly_saving(user_id, today)
         return GoalsOverview(
-            monthly_saving=round(saving, 2),
+            monthly_saving=to_cents(saving),
             goals=[goal_out(goal, saving, today) for goal in self.goals.list_own(user_id)],
         )
 

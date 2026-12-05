@@ -2,6 +2,7 @@ from dataclasses import asdict
 
 from app.domain.budgets import limit_status, most_dangerous_first
 from app.domain.errors import NotFound, RuleBroken
+from app.domain.money import ZERO
 from app.domain.months import current_month, month_range
 from app.models.budget import Budget
 from app.schemas.budget import BudgetsOverview, BudgetSet, BudgetStatus
@@ -22,7 +23,7 @@ class BudgetService:
         spent = self.transactions.expense_by_category(user_id, *month_range(month))
         items = most_dangerous_first(
             [
-                limit_status(b.category_id, b.limit_amount, spent.get(b.category_id, 0.0))
+                limit_status(b.category_id, b.limit_amount, spent.get(b.category_id, ZERO))
                 for b in self.budgets.list_own(user_id)
             ]
         )

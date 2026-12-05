@@ -1,9 +1,10 @@
 from dataclasses import dataclass
+from decimal import Decimal
 
 WARNING_PERCENT = 80
 
 
-def level_for(percent: float) -> str:
+def level_for(percent: Decimal) -> str:
     if percent >= 100:
         return "over"
     if percent >= WARNING_PERCENT:
@@ -14,14 +15,14 @@ def level_for(percent: float) -> str:
 @dataclass(frozen=True)
 class LimitStatus:
     category_id: int
-    limit_amount: float
-    spent: float
-    remaining: float
-    percent: float
+    limit_amount: Decimal
+    spent: Decimal
+    remaining: Decimal
+    percent: Decimal
     level: str
 
 
-def limit_status(category_id: int, limit_amount: float, spent: float) -> LimitStatus:
+def limit_status(category_id: int, limit_amount: Decimal, spent: Decimal) -> LimitStatus:
     percent = spent / limit_amount * 100
     return LimitStatus(
         category_id=category_id,

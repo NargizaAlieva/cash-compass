@@ -17,6 +17,15 @@ ValidationFailure? checkName(String name) {
   return null;
 }
 
+bool hasAtMostTwoDecimals(double amount) {
+  final cents = amount * 100;
+  return (cents - cents.roundToDouble()).abs() < 1e-6;
+}
+
+ValidationFailure? checkCents(double amount) => hasAtMostTwoDecimals(amount)
+    ? null
+    : const ValidationFailure('Use at most 2 digits after the point');
+
 ValidationFailure? checkPositiveAmount(
   double amount, {
   String message = 'Enter an amount greater than 0',
@@ -27,5 +36,5 @@ ValidationFailure? checkPositiveAmount(
   if (amount > maxAmount) {
     return const ValidationFailure('The amount is too large');
   }
-  return null;
+  return checkCents(amount);
 }

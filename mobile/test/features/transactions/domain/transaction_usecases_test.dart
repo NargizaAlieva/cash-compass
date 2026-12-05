@@ -47,6 +47,14 @@ void main() {
       );
     });
 
+    test('the amount has at most 2 digits after the point', () {
+      expect(
+        failureOf(checkTransaction(coffee.copyWithAmount(180.505))),
+        const ValidationFailure('Use at most 2 digits after the point'),
+      );
+      expect(failureOf(checkTransaction(coffee.copyWithAmount(180.5))), isNull);
+    });
+
     test('income and expenses need a category', () {
       final noCategory = coffee.copyWith(categoryId: () => null);
       expect(

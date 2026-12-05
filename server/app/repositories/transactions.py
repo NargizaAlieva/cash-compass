@@ -1,8 +1,10 @@
 from datetime import date
+from decimal import Decimal
 
 from sqlalchemy import func, or_, select, update
 
 from app.domain.filters import TransactionFilter
+from app.domain.money import ZERO, to_cents
 from app.models.transaction import Transaction
 from app.repositories.base import Repository
 
@@ -46,36 +48,36 @@ class TransactionRepository(Repository[Transaction]):
             Transaction.date < end,
         )
 
-    def totals_by_kind(self, user_id: int, start: date, end: date) -> dict[str, float]:
+    def totals_by_kind(self, user_id: int, start: date, end: date) -> dict[str, Decimal]:
         """{"income": ..., "expense": ...}. Transfers are not income or spending."""
         rows = self.db.execute(
             select(Transaction.kind, func.sum(Transaction.amount))
             .where(*self._between(user_id, start, end), Transaction.kind != "transfer")
             .group_by(Transaction.kind)
         ).all()
-        totals = {"income": 0.0, "expense": 0.0}
-        totals.update({kind: amount for kind, amount in rows})
+        totals = {"income": ZERO, "expense": ZERO}
+        totals.update({kind: to_cents(amount) for kind, amount in rows})
         return totals
 
     def expense_by_category(
         self, user_id: int, start: date, end: date
-    ) -> dict[int | None, float]:
+    ) -> dict[int | None, Decimal]:
         rows = self.db.execute(
             select(Transaction.category_id, func.sum(Transaction.amount))
             .where(*self._between(user_id, start, end), Transaction.kind == "expense")
             .group_by(Transaction.category_id)
         ).all()
-        return {category_id: amount for category_id, amount in rows}
+        return {category_id: to_cents(amount) for category_id, amount in rows}
 
-    def expense_by_day(self, user_id: int, start: date, end: date) -> dict[date, float]:
+    def expense_by_day(self, user_id: int, start: date, end: date) -> dict[date, Decimal]:
         rows = self.db.execute(
             select(Transaction.date, func.sum(Transaction.amount))
             .where(*self._between(user_id, start, end), Transaction.kind == "expense")
             .group_by(Transaction.date)
         ).all()
-        return {day: amount for day, amount in rows}
+        return {day: to_cents(amount) for day, amount in rows}
 
-    def impulse_totals(self, user_id: int, start: date, end: date) -> tuple[float, int]:
+    def impulse_totals(self, user_id: int, start: date, end: date) -> tuple[Decimal, int]:
         """(sum, count) of expenses marked as impulse purchases."""
         amount, count = self.db.execute(
             select(func.coalesce(func.sum(Transaction.amount), 0), func.count()).where(
@@ -84,7 +86,7 @@ class TransactionRepository(Repository[Transaction]):
                 Transaction.is_impulsive.is_(True),
             )
         ).one()
-        return amount, count
+        return to_cents(amount), count
 
     def expenses(self, user_id: int, start: date, end: date) -> list[Transaction]:
         return list(
@@ -95,12 +97,14 @@ class TransactionRepository(Repository[Transaction]):
             )
         )
 
-    def spent_on(self, user_id: int, day: date) -> float:
-        return self.db.scalar(
-            select(func.coalesce(func.sum(Transaction.amount), 0)).where(
-                Transaction.user_id == user_id,
-                Transaction.kind == "expense",
-                Transaction.date == day,
+    def spent_on(self, user_id: int, day: date) -> Decimal:
+        return to_cents(
+            self.db.scalar(
+                select(func.coalesce(func.sum(Transaction.amount), 0)).where(
+                    Transaction.user_id == user_id,
+                    Transaction.kind == "expense",
+                    Transaction.date == day,
+                )
             )
         )
 

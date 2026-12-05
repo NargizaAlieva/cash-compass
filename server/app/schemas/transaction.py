@@ -3,6 +3,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas.money import MoneyIn
+
 TransactionKind = Literal["income", "expense", "transfer"]
 
 
@@ -10,7 +12,7 @@ class TransactionIn(BaseModel):
     """Body for creating or fully replacing a transaction."""
 
     kind: TransactionKind
-    amount: float = Field(gt=0, le=1_000_000_000)
+    amount: MoneyIn = Field(gt=0, le=1_000_000_000)
     account_id: int
     to_account_id: int | None = None
     category_id: int | None = None
@@ -32,7 +34,7 @@ class TransactionIn(BaseModel):
                 raise ValueError("Income and expense need a category")
             if self.to_account_id is not None:
                 raise ValueError("Only transfers can have to_account_id")
-        # Only an expense can be impulsive
+
         if self.kind != "expense":
             self.is_impulsive = False
         return self
@@ -50,4 +52,4 @@ class TransactionOut(BaseModel):
     date: Date
     note: str
     is_impulsive: bool
-    recurring_payment_id: int | None  # created from a regular payment
+    recurring_payment_id: int | None

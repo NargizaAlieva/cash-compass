@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal
 
+from app.domain.money import ZERO, to_cents
 from app.domain.months import day_in_month
 
 
@@ -16,12 +18,12 @@ def next_stipend_date(stipend_day: int, today: date) -> date:
 @dataclass(frozen=True)
 class Allowance:
     days_left: int
-    daily: float
-    left_today: float
+    daily: Decimal
+    left_today: Decimal
 
 
 def daily_allowance(
-    balance: float, spent_today: float, reserved: float, today: date, next_stipend: date
+    balance: Decimal, spent_today: Decimal, reserved: Decimal, today: date, next_stipend: date
 ) -> Allowance:
     """How much can be spent per day to last until the next stipend.
 
@@ -32,9 +34,9 @@ def daily_allowance(
     goes down with every purchase.
     """
     days_left = (next_stipend - today).days
-    daily = max(balance + spent_today - reserved, 0) / days_left
+    daily = max(balance + spent_today - reserved, ZERO) / days_left
     return Allowance(
         days_left=days_left,
-        daily=round(daily, 2),
-        left_today=round(daily - spent_today, 2),
+        daily=to_cents(daily),
+        left_today=to_cents(daily - spent_today),
     )

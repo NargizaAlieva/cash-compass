@@ -5,6 +5,7 @@ lines of fake are enough to check what a use case does.
 """
 
 from datetime import date
+from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
@@ -53,7 +54,7 @@ class FakeUsage(FakeStore):
         return account_id in self.used_accounts
 
 
-def account(id, user_id=1, balance=1000.0):
+def account(id, user_id=1, balance=Decimal("1000")):
     return SimpleNamespace(id=id, user_id=user_id, balance=balance)
 
 
@@ -74,7 +75,7 @@ def test_another_users_account_is_not_found():
 
 
 def test_an_expense_lowers_the_balance_and_is_saved_with_it():
-    accounts = FakeStore(account(1, balance=1000))
+    accounts = FakeStore(account(1, balance=Decimal("1000")))
     food = SimpleNamespace(id=1, user_id=1, name="Food", kind="expense")
     transactions = FakeStore()
     service = TransactionService(transactions, accounts, FakeStore(food))

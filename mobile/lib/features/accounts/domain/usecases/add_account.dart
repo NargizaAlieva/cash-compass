@@ -36,6 +36,10 @@ class AddAccount extends UseCase<Unit, AddAccountParams> {
     if (params.balance.abs() > maxAmount) {
       return const Left(ValidationFailure('The amount is too large'));
     }
+    final notCents = checkCents(params.balance);
+    if (notCents != null) {
+      return Left(notCents);
+    }
     return _repository.addAccount(
       name: params.name.trim(),
       type: params.type,

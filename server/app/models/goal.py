@@ -1,9 +1,11 @@
 import datetime as dt
+from decimal import Decimal
 
 from sqlalchemy import DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
+from app.models.money import Money
 
 
 class Goal(Base):
@@ -14,8 +16,8 @@ class Goal(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     name: Mapped[str] = mapped_column(String(50))
-    target_amount: Mapped[float]
-    saved_amount: Mapped[float] = mapped_column(default=0)
+    target_amount: Mapped[Decimal] = mapped_column(Money)
+    saved_amount: Mapped[Decimal] = mapped_column(Money, default=0)
     created_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: dt.datetime.now(dt.timezone.utc)
     )

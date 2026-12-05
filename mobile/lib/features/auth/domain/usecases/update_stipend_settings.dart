@@ -31,6 +31,10 @@ class UpdateStipendSettings extends UseCase<User, StipendSettingsParams> {
     if (amount != null && (amount < 0 || amount > maxAmount)) {
       return const Left(ValidationFailure('Enter a stipend from 0'));
     }
+    final notCents = amount == null ? null : checkCents(amount);
+    if (notCents != null) {
+      return Left(notCents);
+    }
     return _repository.updateStipendSettings(
       stipendDay: params.stipendDay,
       stipendAmount: amount,
