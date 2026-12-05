@@ -20,8 +20,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
   }) => guardApiCall(() async {
     final token = await _remote.login(email: email, password: password);
-    await _local.saveToken(token);
-    return userFromJson(await _remote.getMe());
+    return _startSession(token);
   });
 
   @override
@@ -35,9 +34,19 @@ class AuthRepositoryImpl implements AuthRepository {
       email: email,
       password: password,
     );
-    await _local.saveToken(token);
-    return userFromJson(await _remote.getMe());
+    return _startSession(token);
   });
+
+  Future<User> _startSession(String token) async {
+    await _local.clearCache();
+    await _local.saveToken(token);
+    return _rememberMe(await _remote.getMe());
+  }
+
+  Future<User> _rememberMe(Map<String, dynamic> json) async {
+    await _local.saveUser(json);
+    return userFromJson(json);
+  }
 
   @override
   Future<Either<Failure, User?>> restoreSession() =>
@@ -46,16 +55,24 @@ class AuthRepositoryImpl implements AuthRepository {
           return null;
         }
         try {
-          return userFromJson(await _remote.getMe());
+          return await _rememberMe(await _remote.getMe());
         } on UnauthorizedException {
           await _local.deleteToken();
+          await _local.clearCache();
           return null;
+        } on NetworkException {
+          final saved = await _local.readUser();
+          if (saved == null) {
+            rethrow;
+          }
+          return userFromJson(saved);
         }
       });
 
   @override
   Future<Either<Failure, Unit>> logout() async {
     await _local.deleteToken();
+    await _local.clearCache();
     return const Right(unit);
   }
 
@@ -68,6 +85,6 @@ class AuthRepositoryImpl implements AuthRepository {
       'stipend_day': stipendDay,
       'stipend_amount': stipendAmount,
     });
-    return userFromJson(data);
+    return _rememberMe(data);
   });
 }

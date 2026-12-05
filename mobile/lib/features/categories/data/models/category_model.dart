@@ -26,6 +26,14 @@ class CategoryModel {
   final String icon;
   final String color;
 
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'kind': kind,
+    'icon': icon,
+    'color': color,
+  };
+
   Category toEntity() => Category(
     id: id,
     name: name,

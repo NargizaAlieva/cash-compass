@@ -1,5 +1,7 @@
 import 'package:cash_compass/core/network/api_client.dart';
+import 'package:cash_compass/core/storage/local_store.dart';
 import 'package:cash_compass/core/storage/token_storage.dart';
+import 'package:cash_compass/features/accounts/data/datasources/accounts_local_data_source.dart';
 import 'package:cash_compass/features/accounts/data/datasources/accounts_remote_data_source.dart';
 import 'package:cash_compass/features/accounts/data/repositories/accounts_repository_impl.dart';
 import 'package:cash_compass/features/accounts/domain/repositories/accounts_repository.dart';
@@ -38,6 +40,7 @@ import 'package:cash_compass/features/budgets/domain/usecases/get_budgets.dart';
 import 'package:cash_compass/features/budgets/domain/usecases/remove_budget_limit.dart';
 import 'package:cash_compass/features/budgets/domain/usecases/set_budget_limit.dart';
 import 'package:cash_compass/features/budgets/presentation/bloc/budgets_bloc.dart';
+import 'package:cash_compass/features/categories/data/datasources/categories_local_data_source.dart';
 import 'package:cash_compass/features/categories/data/datasources/categories_remote_data_source.dart';
 import 'package:cash_compass/features/categories/data/repositories/categories_repository_impl.dart';
 import 'package:cash_compass/features/categories/domain/repositories/categories_repository.dart';
@@ -74,12 +77,14 @@ import 'package:cash_compass/features/statement_import/domain/repositories/state
 import 'package:cash_compass/features/statement_import/domain/usecases/confirm_import.dart';
 import 'package:cash_compass/features/statement_import/domain/usecases/preview_statement.dart';
 import 'package:cash_compass/features/statement_import/presentation/bloc/statement_import_bloc.dart';
+import 'package:cash_compass/features/transactions/data/datasources/transactions_local_data_source.dart';
 import 'package:cash_compass/features/transactions/data/datasources/transactions_remote_data_source.dart';
 import 'package:cash_compass/features/transactions/data/repositories/transactions_repository_impl.dart';
 import 'package:cash_compass/features/transactions/domain/repositories/transactions_repository.dart';
 import 'package:cash_compass/features/transactions/domain/usecases/add_transaction.dart';
 import 'package:cash_compass/features/transactions/domain/usecases/delete_transaction.dart';
 import 'package:cash_compass/features/transactions/domain/usecases/get_transactions.dart';
+import 'package:cash_compass/features/transactions/domain/usecases/sync_pending_transactions.dart';
 import 'package:cash_compass/features/transactions/domain/usecases/update_transaction.dart';
 import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -104,6 +109,7 @@ void initDependencies() {
 void _core() {
   sl
     ..registerLazySingleton(TokenStorage.new)
+    ..registerLazySingleton<LocalStore>(SharedPrefsLocalStore.new)
     ..registerLazySingleton(() => ApiClient(sl()));
 }
 
@@ -113,7 +119,7 @@ void _auth() {
       () => AuthRemoteDataSourceImpl(sl()),
     )
     ..registerLazySingleton<AuthLocalDataSource>(
-      () => AuthLocalDataSourceImpl(sl()),
+      () => AuthLocalDataSourceImpl(sl(), sl()),
     )
     ..registerLazySingleton<AuthRepository>(
       () => AuthRepositoryImpl(remote: sl(), local: sl()),
@@ -139,8 +145,11 @@ void _accounts() {
     ..registerLazySingleton<AccountsRemoteDataSource>(
       () => AccountsRemoteDataSourceImpl(sl()),
     )
+    ..registerLazySingleton<AccountsLocalDataSource>(
+      () => AccountsLocalDataSourceImpl(sl()),
+    )
     ..registerLazySingleton<AccountsRepository>(
-      () => AccountsRepositoryImpl(sl()),
+      () => AccountsRepositoryImpl(sl(), sl()),
     )
     ..registerLazySingleton(() => GetAccounts(sl()))
     ..registerLazySingleton(() => AddAccount(sl()))
@@ -161,8 +170,11 @@ void _categories() {
     ..registerLazySingleton<CategoriesRemoteDataSource>(
       () => CategoriesRemoteDataSourceImpl(sl()),
     )
+    ..registerLazySingleton<CategoriesLocalDataSource>(
+      () => CategoriesLocalDataSourceImpl(sl()),
+    )
     ..registerLazySingleton<CategoriesRepository>(
-      () => CategoriesRepositoryImpl(sl()),
+      () => CategoriesRepositoryImpl(sl(), sl()),
     )
     ..registerLazySingleton(() => GetCategories(sl()))
     ..registerLazySingleton(() => AddCategory(sl()))
@@ -183,10 +195,14 @@ void _transactions() {
     ..registerLazySingleton<TransactionsRemoteDataSource>(
       () => TransactionsRemoteDataSourceImpl(sl()),
     )
+    ..registerLazySingleton<TransactionsLocalDataSource>(
+      () => TransactionsLocalDataSourceImpl(sl()),
+    )
     ..registerLazySingleton<TransactionsRepository>(
-      () => TransactionsRepositoryImpl(sl()),
+      () => TransactionsRepositoryImpl(sl(), sl()),
     )
     ..registerLazySingleton(() => GetTransactions(sl()))
+    ..registerLazySingleton(() => SyncPendingTransactions(sl()))
     ..registerLazySingleton(() => AddTransaction(sl()))
     ..registerLazySingleton(() => UpdateTransaction(sl()))
     ..registerLazySingleton(() => DeleteTransaction(sl()))
@@ -196,6 +212,7 @@ void _transactions() {
         addTransaction: sl(),
         updateTransaction: sl(),
         deleteTransaction: sl(),
+        syncPending: sl(),
       ),
     );
 }

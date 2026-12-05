@@ -55,9 +55,14 @@ class TransactionTile extends StatelessWidget {
         amountColor = isIncome ? _incomeColor : theme.colorScheme.error;
     }
 
-    final subtitle = transaction.note.isEmpty
+    final note = transaction.note.isEmpty
         ? details
         : '$details · ${transaction.note}';
+    final subtitle = switch (transaction) {
+      Transaction(syncError: final error?) => 'Not saved: $error',
+      Transaction(isPending: true) => 'Not sent yet · $note',
+      _ => note,
+    };
 
     return ListTile(
       onTap: onTap,
@@ -76,6 +81,24 @@ class TransactionTile extends StatelessWidget {
                 child: Icon(Icons.repeat, size: 16),
               ),
             ),
+          if (transaction.isPending)
+            Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: Tooltip(
+                message: transaction.syncError == null
+                    ? 'Waiting to be sent'
+                    : 'Not saved: tap to fix',
+                child: Icon(
+                  transaction.syncError == null
+                      ? Icons.cloud_upload_outlined
+                      : Icons.error_outline,
+                  size: 16,
+                  color: transaction.syncError == null
+                      ? theme.colorScheme.outline
+                      : theme.colorScheme.error,
+                ),
+              ),
+            ),
           if (transaction.isImpulsive)
             const Padding(
               padding: EdgeInsets.only(left: 4),
@@ -86,7 +109,14 @@ class TransactionTile extends StatelessWidget {
             ),
         ],
       ),
-      subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(
+        subtitle,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: transaction.syncError == null
+            ? null
+            : TextStyle(color: theme.colorScheme.error),
+      ),
       trailing: Text(
         amountText,
         style: theme.textTheme.titleMedium?.copyWith(color: amountColor),

@@ -4,6 +4,7 @@ import 'package:cash_compass/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:cash_compass/features/goals/presentation/pages/goals_screen.dart';
 import 'package:cash_compass/features/recurring/presentation/pages/recurring_screen.dart';
 import 'package:cash_compass/features/stipend/presentation/widgets/stipend_settings_dialog.dart';
+import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -12,10 +13,15 @@ class ProfileScreen extends StatelessWidget {
 
   Future<void> _logout(BuildContext context) async {
     final bloc = context.read<AuthBloc>();
+    final unsent = context.read<TransactionsBloc>().state.pendingCount;
     final confirmed = await showConfirmDialog(
       context,
       title: 'Log out?',
-      message: 'You will need to log in again.',
+      message: unsent == 0
+          ? 'You will need to log in again.'
+          : 'You will need to log in again. $unsent '
+                '${unsent == 1 ? 'transaction was' : 'transactions were'} '
+                'made offline and not sent yet: they will be lost.',
       confirmText: 'Log out',
     );
     if (confirmed) {

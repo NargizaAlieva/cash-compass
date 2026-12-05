@@ -3,6 +3,7 @@ import 'package:cash_compass/core/usecase/usecase.dart';
 import 'package:cash_compass/features/transactions/domain/usecases/add_transaction.dart';
 import 'package:cash_compass/features/transactions/domain/usecases/delete_transaction.dart';
 import 'package:cash_compass/features/transactions/domain/usecases/get_transactions.dart';
+import 'package:cash_compass/features/transactions/domain/usecases/sync_pending_transactions.dart';
 import 'package:cash_compass/features/transactions/domain/usecases/update_transaction.dart';
 import 'package:cash_compass/features/transactions/presentation/bloc/transactions_event.dart';
 import 'package:cash_compass/features/transactions/presentation/bloc/transactions_state.dart';
@@ -18,10 +19,11 @@ class TransactionsBloc extends Bloc<TransactionsEvent, TransactionsState> {
     required this._addTransaction,
     required this._updateTransaction,
     required this._deleteTransaction,
+    required this._syncPending,
   }) : super(const TransactionsState()) {
     on<TransactionsRequested>(_onRequested);
     on<TransactionsImported>(
-      (event, emit) => _load(emit, changeCount: state.changeCount + 1),
+      (event, emit) => _load(emit, changed: true),
     );
     on<TransactionsFilterChanged>(
       (event, emit) => emit(state.copyWith(kindFilter: () => event.kind)),
@@ -44,6 +46,7 @@ class TransactionsBloc extends Bloc<TransactionsEvent, TransactionsState> {
   final AddTransaction _addTransaction;
   final UpdateTransaction _updateTransaction;
   final DeleteTransaction _deleteTransaction;
+  final SyncPendingTransactions _syncPending;
 
   Future<void> _onRequested(
     TransactionsRequested event,
@@ -62,30 +65,35 @@ class TransactionsBloc extends Bloc<TransactionsEvent, TransactionsState> {
       case Left(value: final failure):
         emit(state.copyWith(errorMessage: failure.message));
       case Right():
-        await _load(emit, changeCount: state.changeCount + 1);
+        await _load(emit, changed: true);
     }
   }
 
   Future<void> _load(
     Emitter<TransactionsState> emit, {
-    int? changeCount,
+    bool changed = false,
   }) async {
+    final sent = (await _syncPending(const NoParams())).getOrElse((_) => 0);
     final result = await _getTransactions(const NoParams());
-    result.fold(
-      (failure) => emit(
-        state.copyWith(
-          status: TransactionsStatus.failure,
-          changeCount: changeCount,
-          errorMessage: failure.message,
-        ),
-      ),
-      (transactions) => emit(
-        state.copyWith(
-          status: TransactionsStatus.success,
-          transactions: transactions,
-          changeCount: changeCount,
-        ),
-      ),
-    );
+    switch (result) {
+      case Left(value: final failure):
+        emit(
+          state.copyWith(
+            status: TransactionsStatus.failure,
+            changeCount: changed || sent > 0 ? state.changeCount + 1 : null,
+            errorMessage: failure.message,
+          ),
+        );
+      case Right(value: final snapshot):
+        final serverChanged = sent > 0 || (changed && !snapshot.isOffline);
+        emit(
+          state.copyWith(
+            status: TransactionsStatus.success,
+            transactions: snapshot.transactions,
+            isOffline: snapshot.isOffline,
+            changeCount: serverChanged ? state.changeCount + 1 : null,
+          ),
+        );
+    }
   }
 }

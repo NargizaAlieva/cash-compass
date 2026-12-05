@@ -14,6 +14,8 @@ class Transaction extends Equatable {
     this.note = '',
     this.isImpulsive = false,
     this.recurringPaymentId,
+    this.isPending = false,
+    this.syncError,
   });
 
   final int id;
@@ -31,6 +33,10 @@ class Transaction extends Equatable {
 
   final int? recurringPaymentId;
 
+  final bool isPending;
+
+  final String? syncError;
+
   @override
   List<Object?> get props => [
     id,
@@ -43,7 +49,25 @@ class Transaction extends Equatable {
     note,
     isImpulsive,
     recurringPaymentId,
+    isPending,
+    syncError,
   ];
+}
+
+class TransactionsSnapshot extends Equatable {
+  const TransactionsSnapshot({
+    required this.transactions,
+    this.isOffline = false,
+  });
+
+  final List<Transaction> transactions;
+
+  final bool isOffline;
+
+  int get pendingCount => transactions.where((t) => t.isPending).length;
+
+  @override
+  List<Object?> get props => [transactions, isOffline];
 }
 
 class TransactionDraft extends Equatable {
