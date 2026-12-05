@@ -15,6 +15,7 @@ from app.domain.errors import (
 from app.routers import (
     accounts,
     analytics,
+    assistant,
     auth,
     budgets,
     categories,
@@ -58,6 +59,7 @@ app.include_router(analytics.router)
 app.include_router(stipend.router)
 app.include_router(recurring.router)
 app.include_router(goals.router)
+app.include_router(assistant.router)
 
 @app.get("/health")
 def health():

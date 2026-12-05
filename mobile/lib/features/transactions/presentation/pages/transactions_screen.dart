@@ -1,5 +1,6 @@
 import 'package:cash_compass/core/ui/error_view.dart';
 import 'package:cash_compass/core/ui/formatters.dart';
+import 'package:cash_compass/features/assistant/presentation/pages/open_quick_add.dart';
 import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
 import 'package:cash_compass/features/transactions/domain/entities/transaction.dart';
 import 'package:cash_compass/features/transactions/presentation/pages/open_transaction_form.dart';
@@ -18,6 +19,11 @@ class TransactionsScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Transactions'),
         actions: [
+          IconButton(
+            tooltip: 'Quick add',
+            icon: const Icon(Icons.auto_awesome),
+            onPressed: () => openQuickAdd(context),
+          ),
           IconButton(
             tooltip: 'Import statement',
             icon: const Icon(Icons.upload_file),

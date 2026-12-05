@@ -13,6 +13,14 @@ import 'package:cash_compass/features/analytics/data/repositories/analytics_repo
 import 'package:cash_compass/features/analytics/domain/repositories/analytics_repository.dart';
 import 'package:cash_compass/features/analytics/domain/usecases/get_month_analytics.dart';
 import 'package:cash_compass/features/analytics/presentation/bloc/analytics_bloc.dart';
+import 'package:cash_compass/features/assistant/data/datasources/assistant_remote_data_source.dart';
+import 'package:cash_compass/features/assistant/data/repositories/assistant_repository_impl.dart';
+import 'package:cash_compass/features/assistant/domain/repositories/assistant_repository.dart';
+import 'package:cash_compass/features/assistant/domain/usecases/get_month_advice.dart';
+import 'package:cash_compass/features/assistant/domain/usecases/suggest_categories.dart';
+import 'package:cash_compass/features/assistant/domain/usecases/suggest_transaction.dart';
+import 'package:cash_compass/features/assistant/presentation/bloc/month_advice_bloc.dart';
+import 'package:cash_compass/features/assistant/presentation/bloc/quick_add_bloc.dart';
 import 'package:cash_compass/features/auth/data/datasources/auth_local_data_source.dart';
 import 'package:cash_compass/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:cash_compass/features/auth/data/repositories/auth_repository_impl.dart';
@@ -84,6 +92,7 @@ void initDependencies() {
   _accounts();
   _categories();
   _transactions();
+  _assistant();
   _statementImport();
   _budgets();
   _analytics();
@@ -191,6 +200,21 @@ void _transactions() {
     );
 }
 
+void _assistant() {
+  sl
+    ..registerLazySingleton<AssistantRemoteDataSource>(
+      () => AssistantRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<AssistantRepository>(
+      () => AssistantRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton(() => SuggestTransaction(sl()))
+    ..registerLazySingleton(() => GetMonthAdvice(sl()))
+    ..registerLazySingleton(() => SuggestCategories(sl()))
+    ..registerFactory(() => QuickAddBloc(suggestTransaction: sl()))
+    ..registerFactory(() => MonthAdviceBloc(getMonthAdvice: sl()));
+}
+
 void _statementImport() {
   sl
     ..registerLazySingleton<StatementImportRemoteDataSource>(
@@ -202,7 +226,11 @@ void _statementImport() {
     ..registerLazySingleton(() => PreviewStatement(sl()))
     ..registerLazySingleton(() => ConfirmImport(sl()))
     ..registerFactory(
-      () => StatementImportBloc(previewStatement: sl(), confirmImport: sl()),
+      () => StatementImportBloc(
+        previewStatement: sl(),
+        confirmImport: sl(),
+        suggestCategories: sl(),
+      ),
     );
 }
 

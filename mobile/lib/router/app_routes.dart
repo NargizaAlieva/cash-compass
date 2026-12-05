@@ -12,6 +12,7 @@ abstract final class AppRoutes {
 
   static const accounts = '/home/accounts';
   static const statementImport = '/history/import';
+  static const quickAdd = '/history/quick-add';
   static const recurring = '/profile/recurring';
   static const goals = '/profile/goals';
 

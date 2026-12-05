@@ -1,5 +1,6 @@
 import 'package:cash_compass/core/ui/formatters.dart';
 import 'package:cash_compass/features/accounts/domain/entities/account.dart';
+import 'package:cash_compass/features/assistant/presentation/widgets/ai_source_label.dart';
 import 'package:cash_compass/features/categories/domain/entities/category.dart';
 import 'package:cash_compass/features/statement_import/domain/entities/statement.dart';
 import 'package:cash_compass/features/statement_import/presentation/bloc/statement_import_bloc.dart';
@@ -156,6 +157,39 @@ class _RowsList extends StatelessWidget {
             'Lines marked as possible duplicates are not checked.',
           ),
         ),
+        if (state.hasRowsWithoutCategory || state.suggestedBy != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            child: Wrap(
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (state.hasRowsWithoutCategory)
+                  OutlinedButton.icon(
+                    onPressed:
+                        state.suggesting ||
+                            state.status != StatementImportStatus.checking
+                        ? null
+                        : () => context.read<StatementImportBloc>().add(
+                            const ImportCategoriesSuggested(),
+                          ),
+                    icon: state.suggesting
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.auto_awesome),
+                    label: Text(
+                      state.suggesting
+                          ? 'Choosing categories...'
+                          : 'Suggest categories',
+                    ),
+                  ),
+                if (state.suggestedBy != null)
+                  AiSourceLabel(state.suggestedBy!),
+              ],
+            ),
+          ),
         for (final (index, row) in state.rows.indexed)
           StatementRowTile(
             row: row,

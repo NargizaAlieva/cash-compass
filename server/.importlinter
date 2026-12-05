@@ -13,7 +13,7 @@ layers =
     app.routers
     app.providers
     app.services
-    app.repositories
+    app.repositories | app.ai
     app.models
 
 [importlinter:contract:domain]
@@ -30,10 +30,12 @@ forbidden_modules =
     app.providers
     app.routers
     app.main
+    app.ai
     sqlalchemy
     fastapi
     starlette
     pydantic
+    anthropic
 
 [importlinter:contract:routers]
 name = Routers only talk HTTP and call services
@@ -44,6 +46,8 @@ forbidden_modules =
     sqlalchemy
     app.core.database
     app.repositories
+    app.ai
+    anthropic
 allow_indirect_imports = True
 
 [importlinter:contract:services]
@@ -58,4 +62,21 @@ forbidden_modules =
     app.core.database
     app.providers
     app.routers
+    app.ai
+    anthropic
+allow_indirect_imports = True
+
+[importlinter:contract:ai]
+name = AI adapters only translate between the domain and the Claude API
+type = forbidden
+source_modules =
+    app.ai
+forbidden_modules =
+    app.services
+    app.repositories
+    app.models
+    app.schemas
+    app.core
+    sqlalchemy
+    fastapi
 allow_indirect_imports = True

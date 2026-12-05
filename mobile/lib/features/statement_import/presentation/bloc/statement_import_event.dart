@@ -44,3 +44,7 @@ final class ImportConfirmed extends StatementImportEvent {
 final class ImportStartedOver extends StatementImportEvent {
   const ImportStartedOver();
 }
+
+final class ImportCategoriesSuggested extends StatementImportEvent {
+  const ImportCategoriesSuggested();
+}
