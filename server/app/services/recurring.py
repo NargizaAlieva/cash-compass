@@ -1,10 +1,10 @@
 from datetime import date, timedelta
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models.recurring_payment import RecurringPayment
 from app.models.transaction import Transaction
+from app.repositories.recurring import RecurringRepository
+from app.repositories.transactions import TransactionRepository
 from app.services.balances import apply_to_balances
 from app.services.months import next_monthly_date
 
@@ -18,13 +18,9 @@ def process_due_payments(db: Session, user_id: int, today: date | None = None) -
     real dates. Returns how many expenses were created.
     """
     today = today or date.today()
-    due = db.scalars(
-        select(RecurringPayment).where(
-            RecurringPayment.user_id == user_id,
-            RecurringPayment.is_active.is_(True),
-            RecurringPayment.next_date <= today,
-        )
-    ).all()
+    payments = RecurringRepository(db)
+    transactions = TransactionRepository(db)
+    due = payments.due(user_id, today)
 
     created = 0
     for payment in due:
@@ -39,7 +35,7 @@ def process_due_payments(db: Session, user_id: int, today: date | None = None) -
                 note=payment.name,
                 recurring_payment_id=payment.id,
             )
-            db.add(transaction)
+            transactions.add(transaction)
             apply_to_balances(db, transaction)
             created += 1
             payment.next_date = next_monthly_date(
@@ -47,17 +43,11 @@ def process_due_payments(db: Session, user_id: int, today: date | None = None) -
             )
 
     if created:
-        db.commit()
+        payments.commit()
     return created
 
 
 def reserved_before(db: Session, user_id: int, before: date) -> float:
     """Sum of active regular payments that will be charged before [before]."""
-    payments = db.scalars(
-        select(RecurringPayment).where(
-            RecurringPayment.user_id == user_id,
-            RecurringPayment.is_active.is_(True),
-            RecurringPayment.next_date < before,
-        )
-    ).all()
+    payments = RecurringRepository(db).active_before(user_id, before)
     return sum(payment.amount for payment in payments)

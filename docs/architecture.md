@@ -184,7 +184,7 @@ server/app/
 │                  levels, goal forecast, how a transaction changes balances.
 │                  No sqlalchemy, no fastapi.
 ├── repositories/  all database queries, always filtered by the owner;
-│                  interfaces described with typing.Protocol
+│                  services get them as typing.Protocol (stage 12)
 ├── services/      use cases: load through repositories, apply domain rules, save
 ├── routers/       HTTP only: schema in, call a service, schema out
 ├── models/        SQLAlchemy tables
@@ -218,7 +218,7 @@ all tests green and the app running.
 | 7 | Auth (its use cases drive the router redirect) | ✅ done |
 | 8 | Dependency injection: `injection_container.dart` | ✅ done |
 | 9 | Layer tests, router tests and the import check | ✅ done |
-| 10 | Server: `repositories/` | ⬜ |
+| 10 | Server: `repositories/` | ✅ done |
 | 11 | Server: `domain/` | ⬜ |
 | 12 | Server: thin routers, services as use cases | ⬜ |
 | 13 | Server: domain tests, `import-linter` in CI | ⬜ |
@@ -322,3 +322,18 @@ first" there, like the buttons already did. New layer tests:
 not hidden) and `GetStipendAllowance`. Every layer of every feature now has
 tests: use cases, models and repositories, Blocs, plus the router and the
 dependency rule. 151 Flutter tests pass.
+
+Stage 10: every database query of the server moved to `server/app/repositories/`,
+one class per table: `UserRepository`, `AccountRepository`,
+`CategoryRepository`, `TransactionRepository`, `BudgetRepository`,
+`RecurringRepository`, `GoalRepository`. The base class `Repository` gives
+`get_own(user_id, id)` and `list_own(user_id)`: the owner is part of the SQL
+query, so another user's id simply finds nothing. `TransactionRepository` also
+holds the sums for analytics, budgets and the stipend (by kind, by category,
+by day, impulse purchases, spent today) and `TransactionFilter` for the search
+of GET /transactions. Routers and services no longer import `select`; a search
+for SQL outside `repositories/`, `models/` and `core/database.py` finds
+nothing. The API stays the same: the 127 API tests pass unchanged, and
+`tests/test_repositories.py` adds 4 tests of the owner filter and the sums.
+131 server tests pass. Commits still happen in the routers; stage 12 moves
+them into the services.
