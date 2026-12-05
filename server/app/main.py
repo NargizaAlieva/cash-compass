@@ -20,6 +20,7 @@ from app.routers import (
     categories,
     goals,
     recurring,
+    statement_import,
     stipend,
     transactions,
 )
@@ -51,6 +52,7 @@ app.include_router(auth.router)
 app.include_router(accounts.router)
 app.include_router(categories.router)
 app.include_router(transactions.router)
+app.include_router(statement_import.router)
 app.include_router(budgets.router)
 app.include_router(analytics.router)
 app.include_router(stipend.router)

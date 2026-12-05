@@ -20,6 +20,9 @@ class TransactionsBloc extends Bloc<TransactionsEvent, TransactionsState> {
     required this._deleteTransaction,
   }) : super(const TransactionsState()) {
     on<TransactionsRequested>(_onRequested);
+    on<TransactionsImported>(
+      (event, emit) => _load(emit, changeCount: state.changeCount + 1),
+    );
     on<TransactionsFilterChanged>(
       (event, emit) => emit(state.copyWith(kindFilter: () => event.kind)),
     );

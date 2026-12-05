@@ -4,8 +4,10 @@ import 'package:cash_compass/features/transactions/presentation/bloc/transaction
 import 'package:cash_compass/features/transactions/domain/entities/transaction.dart';
 import 'package:cash_compass/features/transactions/presentation/pages/open_transaction_form.dart';
 import 'package:cash_compass/features/transactions/presentation/widgets/transaction_tile.dart';
+import 'package:cash_compass/router/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 class TransactionsScreen extends StatelessWidget {
   const TransactionsScreen({super.key});
@@ -13,7 +15,16 @@ class TransactionsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Transactions')),
+      appBar: AppBar(
+        title: const Text('Transactions'),
+        actions: [
+          IconButton(
+            tooltip: 'Import statement',
+            icon: const Icon(Icons.upload_file),
+            onPressed: () => context.push(AppRoutes.statementImport),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => openTransactionForm(context),
         icon: const Icon(Icons.add),

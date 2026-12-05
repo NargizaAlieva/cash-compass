@@ -108,6 +108,34 @@ class TransactionRepository(Repository[Transaction]):
             )
         )
 
+    def categorized_notes(self, user_id: int) -> list[tuple[str, str, int]]:
+        """(kind, note, category_id) of every income and expense with a note, oldest first."""
+        rows = self.db.execute(
+            select(Transaction.kind, Transaction.note, Transaction.category_id)
+            .where(
+                Transaction.user_id == user_id,
+                Transaction.category_id.is_not(None),
+                Transaction.note != "",
+            )
+            .order_by(Transaction.date, Transaction.id)
+        ).all()
+        return [tuple(row) for row in rows]
+
+    def keys_on_account(
+        self, user_id: int, account_id: int, start: date, end: date
+    ) -> list[tuple[date, Decimal, str]]:
+        """(date, amount, kind) of the income and expenses of an account, end included."""
+        rows = self.db.execute(
+            select(Transaction.date, Transaction.amount, Transaction.kind).where(
+                Transaction.user_id == user_id,
+                Transaction.account_id == account_id,
+                Transaction.kind != "transfer",
+                Transaction.date >= start,
+                Transaction.date <= end,
+            )
+        ).all()
+        return [(day, to_cents(amount), kind) for day, amount, kind in rows]
+
     def uses_account(self, account_id: int) -> bool:
         return self._exists(
             or_(Transaction.account_id == account_id, Transaction.to_account_id == account_id)

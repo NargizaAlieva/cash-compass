@@ -24,6 +24,7 @@ from app.services.budgets import BudgetService
 from app.services.categories import CategoryService
 from app.services.goals import GoalService
 from app.services.recurring import RecurringService
+from app.services.statement_import import StatementImportService
 from app.services.stipend import StipendService
 from app.services.transactions import TransactionService
 
@@ -49,6 +50,12 @@ def category_service(db: Session = Depends(get_db)) -> CategoryService:
 
 def transaction_service(db: Session = Depends(get_db)) -> TransactionService:
     return TransactionService(
+        TransactionRepository(db), AccountRepository(db), CategoryRepository(db)
+    )
+
+
+def statement_import_service(db: Session = Depends(get_db)) -> StatementImportService:
+    return StatementImportService(
         TransactionRepository(db), AccountRepository(db), CategoryRepository(db)
     )
 

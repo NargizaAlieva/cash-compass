@@ -12,6 +12,10 @@ final class TransactionsRequested extends TransactionsEvent {
   const TransactionsRequested();
 }
 
+final class TransactionsImported extends TransactionsEvent {
+  const TransactionsImported();
+}
+
 final class TransactionsFilterChanged extends TransactionsEvent {
   const TransactionsFilterChanged(this.kind);
 
