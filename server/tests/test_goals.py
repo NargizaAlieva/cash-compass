@@ -4,7 +4,8 @@ import pytest
 
 from app.core.database import get_db
 from app.main import app
-from app.services.goals import add_months, average_monthly_saving
+from app.domain.months import add_months
+from app.services.goals import average_monthly_saving
 
 
 def test_add_months():
@@ -33,7 +34,6 @@ def history(client, auth_headers):
 
 def test_average_saving_skips_empty_months(history):
     db = next(app.dependency_overrides[get_db]())
-    # August has no data, so only September and October count
     assert average_monthly_saving(db, history, date(2026, 11, 13)) == 30000
 
 

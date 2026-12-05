@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.anomalies import unusual_categories
+from app.domain.anomalies import unusual_categories
 
 
 @pytest.fixture
@@ -27,7 +27,7 @@ def test_taxi_much_bigger_than_usual_is_found(client, auth_headers, add):
                         ("2026-10-15", 1400), ("2026-10-28", 1500)]:
         add("Transport", amount, day)
     big = add("Transport", 6500, "2026-11-05")
-    add("Transport", 1800, "2026-11-06")  # normal, must not be found
+    add("Transport", 1800, "2026-11-06")
 
     found = [a for a in anomalies(client, auth_headers) if a["kind"] == "purchase"]
     assert [a["transaction_id"] for a in found] == [big["id"]]
@@ -39,8 +39,7 @@ def test_not_enough_history_means_no_purchase_alarm(client, auth_headers, add):
     add("Transport", 1500, "2026-10-03")
     add("Transport", 9000, "2026-11-05")
     kinds = [a["kind"] for a in anomalies(client, auth_headers)]
-    # One purchase in the history is too little to judge a single purchase,
-    # but the whole month (9 000 vs 1 500) is still a category spike
+
     assert kinds == ["category"]
 
 
@@ -56,7 +55,6 @@ def test_category_month_much_bigger_than_usual(client, auth_headers, add):
 
 
 def test_small_category_difference_is_ignored():
-    # 1 000 -> 2 000 is twice as much, but only 1 000 som: not worth an alarm
     assert unusual_categories({1: 2000}, [{1: 1000}]) == []
 
 

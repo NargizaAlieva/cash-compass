@@ -12,7 +12,7 @@ from app.repositories.transactions import TransactionRepository
 from app.routers.accounts import get_own_account
 from app.routers.categories import get_own_category
 from app.schemas.recurring import RecurringIn, RecurringOut, RecurringSummary, RecurringUpdate
-from app.services.months import next_monthly_date
+from app.domain.recurring import first_charge, next_date_after_change
 
 router = APIRouter(prefix="/recurring", tags=["recurring payments"])
 
@@ -52,8 +52,7 @@ def create_payment(
     payment = payments.add(
         RecurringPayment(
             user_id=current_user.id,
-            # The first charge: this day this month, or next month if it already passed
-            next_date=next_monthly_date(data.day_of_month, date.today()),
+            next_date=first_charge(data.day_of_month, date.today()),
             **data.model_dump(),
         )
     )
@@ -78,14 +77,14 @@ def update_payment(
         changes.get("category_id", payment.category_id),
     )
 
-    today = date.today()
     was_paused = not payment.is_active
     for field, value in changes.items():
         setattr(payment, field, value)
 
     if "day_of_month" in changes or (was_paused and payment.is_active):
-        start = max(today, payment.next_date.replace(day=1))
-        payment.next_date = next_monthly_date(payment.day_of_month, start)
+        payment.next_date = next_date_after_change(
+            payment.day_of_month, payment.next_date, date.today()
+        )
 
     payments.commit()
     return payments.refresh(payment)

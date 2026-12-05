@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.months import month_range
+from app.domain.months import month_range
 
 
 @pytest.fixture
@@ -53,8 +53,8 @@ def test_spent_counts_only_this_month_and_category(client, auth_headers, ids):
     set_limit(client, auth_headers, ids["food"], 40000)
     spend(client, auth_headers, ids, "food", 10000, "2026-11-03")
     spend(client, auth_headers, ids, "food", 6000, "2026-11-20")
-    spend(client, auth_headers, ids, "food", 99999, "2026-10-31")  # other month
-    spend(client, auth_headers, ids, "transport", 5000, "2026-11-05")  # other category
+    spend(client, auth_headers, ids, "food", 99999, "2026-10-31")
+    spend(client, auth_headers, ids, "transport", 5000, "2026-11-05")
 
     item = overview(client, auth_headers)["items"][0]
     assert item["spent"] == 16000
@@ -84,8 +84,8 @@ def test_over_limit_has_negative_remaining(client, auth_headers, ids):
 def test_most_used_limit_comes_first(client, auth_headers, ids):
     set_limit(client, auth_headers, ids["food"], 40000)
     set_limit(client, auth_headers, ids["transport"], 10000)
-    spend(client, auth_headers, ids, "food", 4000, "2026-11-10")  # 10%
-    spend(client, auth_headers, ids, "transport", 9000, "2026-11-10")  # 90%
+    spend(client, auth_headers, ids, "food", 4000, "2026-11-10")
+    spend(client, auth_headers, ids, "transport", 9000, "2026-11-10")
 
     body = overview(client, auth_headers)
     assert [i["category_id"] for i in body["items"]] == [ids["transport"], ids["food"]]

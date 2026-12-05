@@ -5,18 +5,19 @@ import pytest
 from app.core.database import get_db
 from app.main import app
 from app.models.user import User
-from app.services.stipend import next_stipend_date, stipend_allowance
+from app.domain.stipend import next_stipend_date
+from app.services.stipend import stipend_allowance
 
 
 @pytest.mark.parametrize(
     ("stipend_day", "today", "expected"),
     [
-        (25, date(2026, 11, 12), date(2026, 11, 25)),  # later this month
-        (25, date(2026, 11, 25), date(2026, 12, 25)),  # today -> next month
-        (5, date(2026, 11, 12), date(2026, 12, 5)),  # already passed
-        (5, date(2026, 12, 20), date(2027, 1, 5)),  # over the new year
-        (31, date(2026, 11, 12), date(2026, 11, 30)),  # November has 30 days
-        (31, date(2027, 2, 1), date(2027, 2, 28)),  # February
+        (25, date(2026, 11, 12), date(2026, 11, 25)),
+        (25, date(2026, 11, 25), date(2026, 12, 25)),
+        (5, date(2026, 11, 12), date(2026, 12, 5)),
+        (5, date(2026, 12, 20), date(2027, 1, 5)),
+        (31, date(2026, 11, 12), date(2026, 11, 30)),
+        (31, date(2027, 2, 1), date(2027, 2, 28)),
     ],
 )
 def test_next_stipend_date(stipend_day, today, expected):
@@ -72,7 +73,6 @@ def test_endpoint_works_when_configured(client, auth_headers):
 
 def test_daily_allowance_splits_money_between_days(user_with_money):
     _, allowance = user_with_money
-    # 12 Nov -> 25 Nov: 13 days (12th..24th), 45 000 / 13
     result = allowance(date(2026, 11, 12))
     assert result.days_left == 13
     assert result.balance == 45000
@@ -85,8 +85,6 @@ def test_spending_today_lowers_left_today_but_not_the_daily_number(user_with_mon
     spend, allowance = user_with_money
     spend(1000, "2026-11-12")
     result = allowance(date(2026, 11, 12))
-    # The daily number is counted from this morning's money (45 000),
-    # so it does not jump after every purchase
     assert result.daily_allowance == round(45000 / 13, 2)
     assert result.spent_today == 1000
     assert result.left_today == round(45000 / 13 - 1000, 2)
@@ -100,10 +98,10 @@ def test_overspending_gives_negative_left_today(user_with_money):
 
 def test_yesterdays_spending_lowers_todays_allowance(user_with_money):
     spend, allowance = user_with_money
-    spend(6000, "2026-11-11")  # balance is now 39 000
+    spend(6000, "2026-11-11")
     result = allowance(date(2026, 11, 12))
     assert result.spent_today == 0
-    assert result.daily_allowance == 3000  # 39 000 / 13 days
+    assert result.daily_allowance == 3000
 
 
 def test_no_money_means_zero_allowance(client, auth_headers):

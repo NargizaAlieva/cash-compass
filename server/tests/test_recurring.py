@@ -6,7 +6,7 @@ from app.core.database import get_db
 from app.main import app
 from app.models.recurring_payment import RecurringPayment
 from app.models.user import User
-from app.services.months import next_monthly_date
+from app.domain.months import next_monthly_date
 from app.services import recurring as recurring_service
 from app.services.recurring import process_due_payments
 from app.services.stipend import stipend_allowance
