@@ -187,13 +187,14 @@ server/app/
 │                  services get them as typing.Protocol (stage 12)
 ├── services/      use cases: load through repositories, apply domain rules, save
 ├── routers/       HTTP only: schema in, call a service, schema out
+├── providers.py   builds the services of a request (like injection_container.dart)
 ├── models/        SQLAlchemy tables
 └── schemas/       Pydantic request / response formats
 ```
 
 Allowed directions: `routers → services → domain`, `services → repositories`,
 `repositories → models`. `domain` imports nothing from the other folders.
-`import-linter` checks this in CI (stage 12). The API tests stay as they are:
+`import-linter` checks this in CI (stage 13). The API tests stay as they are:
 they must pass after every stage.
 
 **A known simplification:** repositories return the SQLAlchemy models instead
@@ -220,7 +221,7 @@ all tests green and the app running.
 | 9 | Layer tests, router tests and the import check | ✅ done |
 | 10 | Server: `repositories/` | ✅ done |
 | 11 | Server: `domain/` | ✅ done |
-| 12 | Server: thin routers, services as use cases | ⬜ |
+| 12 | Server: thin routers, services as use cases | ✅ done |
 | 13 | Server: domain tests, `import-linter` in CI | ⬜ |
 | 14 | README, slides, defense notes | ⬜ |
 
@@ -350,3 +351,16 @@ only load data through the repositories, call these rules and save:
 `services/months.py` and `services/anomalies.py` are gone, and the rule for a
 new day of a regular payment left the router. `tests/test_domain.py` checks
 the rules without a server in 14 tests (0.1 s). 145 server tests pass.
+
+Stage 12: a router now only takes the request, calls one method of a service
+and returns the answer: no `if`, no loops, no `commit()`. Every feature has a
+service class with its use cases (`AccountService.delete`,
+`TransactionService.create`, `RecurringService.process_due`, ...). A service
+gets its repositories as interfaces from `services/ports.py`
+(`typing.Protocol`), decides, and commits. When a rule says no, it raises an
+error from `domain/errors.py` (`NotFound`, `Conflict`, `RuleBroken`,
+`InvalidCredentials`), and one handler in `main.py` turns it into the same
+404 / 409 / 422 / 401 answer as before, so the app sees no difference.
+`app/providers.py` builds the services for each request and holds
+`get_current_user`; `core/deps.py` is gone. `tests/test_services.py` checks
+use cases with fake repositories in a few lines each. 149 server tests pass.

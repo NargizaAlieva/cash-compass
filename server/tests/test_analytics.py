@@ -5,7 +5,7 @@ import pytest
 from app.core.database import get_db
 from app.main import app
 from app.domain.months import previous_month
-from app.services.analytics import month_analytics
+from app.providers import analytics_service
 
 
 @pytest.fixture
@@ -69,7 +69,7 @@ def test_by_category_sorted_with_percent(client, auth_headers, data):
 
 def test_daily_has_every_day_of_month(client, auth_headers, data):
     daily = get(client, auth_headers)["daily"]
-    assert len(daily) == 30  # November
+    assert len(daily) == 30
     assert daily[0] == {"date": "2026-11-01", "expense": 0}
     assert daily[1] == {"date": "2026-11-02", "expense": 20000}
     assert daily[14] == {"date": "2026-11-15", "expense": 10000}
@@ -112,7 +112,7 @@ def test_empty_month(client, auth_headers):
 def test_current_month_average_and_forecast(client, auth_headers, data):
     db = next(app.dependency_overrides[get_db]())
     user_id = client.get("/auth/me", headers=auth_headers).json()["id"]
-    result = month_analytics(db, user_id, "2026-11", today=date(2026, 11, 10))
+    result = analytics_service(db).month(user_id, "2026-11", today=date(2026, 11, 10))
 
     assert result.avg_daily_expense == 3000
     assert result.forecast_expense == 90000

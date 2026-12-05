@@ -1,13 +1,10 @@
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy.orm import Session
 
-from app.core.database import get_db
-from app.core.deps import get_current_user
 from app.models.user import User
+from app.providers import analytics_service, get_current_user
 from app.schemas.analytics import MonthAnalytics
 from app.schemas.budget import MONTH_PATTERN
-from app.services.analytics import month_analytics
-from app.domain.months import current_month
+from app.services.analytics import AnalyticsService
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
 
@@ -19,8 +16,8 @@ def get_month_analytics(
         pattern=MONTH_PATTERN,
         description="Month like 2026-11. Default: current month",
     ),
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+    service: AnalyticsService = Depends(analytics_service),
 ):
     """Summary, pie chart, daily chart, comparison and impulse stats for a month."""
-    return month_analytics(db, current_user.id, month or current_month())
+    return service.month(user.id, month)

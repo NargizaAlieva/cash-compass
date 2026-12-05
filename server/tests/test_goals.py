@@ -5,7 +5,7 @@ import pytest
 from app.core.database import get_db
 from app.main import app
 from app.domain.months import add_months
-from app.services.goals import average_monthly_saving
+from app.providers import goal_service
 
 
 def test_add_months():
@@ -34,7 +34,7 @@ def history(client, auth_headers):
 
 def test_average_saving_skips_empty_months(history):
     db = next(app.dependency_overrides[get_db]())
-    assert average_monthly_saving(db, history, date(2026, 11, 13)) == 30000
+    assert goal_service(db).average_monthly_saving(history, date(2026, 11, 13)) == 30000
 
 
 def test_create_goal_without_history_has_no_forecast(client, auth_headers):
@@ -53,7 +53,7 @@ def test_goal_forecast_and_progress(client, auth_headers):
     from app.models.goal import Goal
     from app.services.goals import goal_out
     result = goal_out(db.get(Goal, goal["id"]), 30000, date(2026, 11, 13))
-    assert result.months_left == 10  # 300 000 left / 30 000 a month
+    assert result.months_left == 10
     assert result.forecast_date == date(2027, 9, 1)
 
 
