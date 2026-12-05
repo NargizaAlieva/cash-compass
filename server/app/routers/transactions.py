@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query, status
 
 from app.models.user import User
 from app.providers import get_current_user, transaction_service
-from app.repositories.transactions import TransactionFilter
+from app.domain.filters import TransactionFilter
 from app.schemas.transaction import TransactionIn, TransactionKind, TransactionOut
 from app.services.transactions import TransactionService
 

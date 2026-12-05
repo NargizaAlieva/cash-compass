@@ -1,0 +1,61 @@
+# The dependency rule of the server, checked by `lint-imports` in CI.
+# The Flutter app has the same check in test/architecture/dependency_rule_test.dart.
+
+[importlinter]
+root_package = app
+include_external_packages = True
+
+[importlinter:contract:layers]
+name = Layers: a layer may use the layers below it, never the ones above
+type = layers
+layers =
+    app.main
+    app.routers
+    app.providers
+    app.services
+    app.repositories
+    app.models
+
+[importlinter:contract:domain]
+name = Domain is plain Python: no database, no HTTP, no other layer
+type = forbidden
+source_modules =
+    app.domain
+forbidden_modules =
+    app.core
+    app.models
+    app.schemas
+    app.repositories
+    app.services
+    app.providers
+    app.routers
+    app.main
+    sqlalchemy
+    fastapi
+    starlette
+    pydantic
+
+[importlinter:contract:routers]
+name = Routers only talk HTTP and call services
+type = forbidden
+source_modules =
+    app.routers
+forbidden_modules =
+    sqlalchemy
+    app.core.database
+    app.repositories
+allow_indirect_imports = True
+
+[importlinter:contract:services]
+name = Services know nothing about HTTP or SQL
+type = forbidden
+source_modules =
+    app.services
+forbidden_modules =
+    fastapi
+    starlette
+    sqlalchemy
+    app.core.database
+    app.providers
+    app.routers
+allow_indirect_imports = True

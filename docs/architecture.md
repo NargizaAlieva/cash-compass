@@ -192,10 +192,12 @@ server/app/
 └── schemas/       Pydantic request / response formats
 ```
 
-Allowed directions: `routers → services → domain`, `services → repositories`,
-`repositories → models`. `domain` imports nothing from the other folders.
-`import-linter` checks this in CI (stage 13). The API tests stay as they are:
-they must pass after every stage.
+Allowed directions: `routers → providers → services → repositories → models`,
+each layer only downwards. `domain` is used by every layer and imports
+nothing but the standard library. `import-linter` checks this in CI with four
+contracts in `server/.importlinter`: the layers, a plain-Python domain,
+routers without SQL or repositories, services without HTTP or SQL. The API
+tests stay as they are: they must pass after every stage.
 
 **A known simplification:** repositories return the SQLAlchemy models instead
 of separate domain entities. Full Clean Architecture would map every table to a
@@ -222,7 +224,7 @@ all tests green and the app running.
 | 10 | Server: `repositories/` | ✅ done |
 | 11 | Server: `domain/` | ✅ done |
 | 12 | Server: thin routers, services as use cases | ✅ done |
-| 13 | Server: domain tests, `import-linter` in CI | ⬜ |
+| 13 | Server: domain tests, `import-linter` in CI | ✅ done |
 | 14 | README, slides, defense notes | ⬜ |
 
 Starting point (stage 0): 127 server tests and 59 Flutter tests pass,
@@ -364,3 +366,15 @@ error from `domain/errors.py` (`NotFound`, `Conflict`, `RuleBroken`,
 `app/providers.py` builds the services for each request and holds
 `get_current_user`; `core/deps.py` is gone. `tests/test_services.py` checks
 use cases with fake repositories in a few lines each. 149 server tests pass.
+
+Stage 13: `import-linter` checks the dependency rule of the server in CI
+(`lint-imports` runs before `pytest`), like `dependency_rule_test.dart` does
+for the app. Its first run found one real break: the transactions router
+imported `TransactionFilter` from the repositories. The filter is a plain
+dataclass, so it moved to `domain/filters.py`, and now no router can reach the
+database layer. Each contract was checked by adding a forbidden import on
+purpose (`sqlalchemy` in the domain, `Session` in a router, `HTTPException` in
+a service, a service in a repository, a router in a model): every one breaks
+the build. With the rule tests on both sides, every layer of the project is
+now tested: domain rules, use cases with fakes, repositories, API, Blocs and
+the router of the app.

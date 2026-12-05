@@ -1,6 +1,6 @@
 from app.domain.errors import RuleBroken
 from app.models.transaction import Transaction
-from app.repositories.transactions import TransactionFilter
+from app.domain.filters import TransactionFilter
 from app.schemas.transaction import TransactionIn
 from app.services.balances import apply_to_balances
 from app.services.common import found
