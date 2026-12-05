@@ -6,6 +6,7 @@ import 'package:cash_compass/features/budgets/presentation/bloc/budgets_bloc.dar
 import 'package:cash_compass/features/categories/presentation/bloc/categories_bloc.dart';
 import 'package:cash_compass/features/goals/presentation/bloc/goals_bloc.dart';
 import 'package:cash_compass/features/recurring/presentation/bloc/recurring_bloc.dart';
+import 'package:cash_compass/features/statement_import/presentation/bloc/statement_import_bloc.dart';
 import 'package:cash_compass/features/stipend/presentation/bloc/stipend_bloc.dart';
 import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
 import 'package:cash_compass/injection_container.dart';
@@ -26,8 +27,9 @@ void main() {
       sl<StipendBloc>(),
       sl<RecurringBloc>(),
       sl<GoalsBloc>(),
+      sl<StatementImportBloc>(),
     ];
-    expect(blocs, hasLength(9));
+    expect(blocs, hasLength(10));
     for (final bloc in blocs) {
       bloc.close();
     }

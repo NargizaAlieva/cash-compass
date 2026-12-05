@@ -395,7 +395,7 @@ the router of the app.
 | Feature | What | Status |
 |---|---|---|
 | F1 | Money as exact numbers (`Decimal`, `Numeric(12, 2)`) | ✅ done |
-| F2 | Bank statement import (CSV, then PDF) | ⬜ |
+| F2 | Bank statement import (CSV; PDF when a real statement is available) | ✅ done |
 | F3 | AI assistant behind a port, key only on the server | ⬜ |
 | F4 | Offline mode: local cache and a queue of changes | ⬜ |
 | F5 | README, slides, defense notes (stage 14) | ⬜ |
@@ -414,3 +414,35 @@ in the use cases, and the screens show its `ValidationFailure` as before.
 `tests/test_money.py` (10 tests) and `test/core/rules_test.dart` cover the
 rule. 159 server tests and 157 Flutter tests pass; the demo data gives the same
 numbers as before (balance 39,650, saving 5,770 a month).
+
+F2: a CSV statement becomes transactions in two steps, and the server keeps
+no half-imported file. `POST /import/preview` reads the file and saves
+nothing; the app shows the lines, the user fixes categories and unticks what
+is already there; `POST /import/confirm` saves the checked lines in one
+commit. The rules are plain Python in `domain/statement.py`: the columns are
+found by their header in English or Russian (one signed amount or separate
+income and expense columns), the separator is the one that gives a header
+row (`;` first, so `450,00` stays one number), UTF-8 or Windows-1251,
+amounts such as `1 250,50` and `(350)`, dates such as `05.12.2026`. A
+category is suggested from the user's own past choice for the same
+description, then by keywords (Glovo → Food). A line is a possible duplicate
+when the account already has a transaction of that day, amount and kind;
+each saved transaction matches one line only. `StatementImportService` uses
+the same `apply_to_balances` as manual transactions. The router only passes
+the uploaded bytes on; `python-multipart` reads the upload.
+
+In the app, `features/statement_import/` has the three layers: entities
+`StatementFile`, `StatementRow`, `StatementPreview`; use cases
+`PreviewStatement` (stops a file that is not CSV, empty or over 1 MB before
+the upload) and `ConfirmImport` (every checked row needs a category);
+`StatementImportBloc`, created for the screen by the route. GoRouter has a
+new route inside the History tab, `/history/import`, so the bottom bar hides
+like on other forms and Back returns to the history. The file is picked in
+the presentation layer (`file_picker`); the domain only sees a name and bytes.
+After the import the screen sends `TransactionsImported` to
+`TransactionsBloc`, which reloads and raises `changeCount`, and `MainShell`
+refreshes balances, budgets, analytics, the stipend and goals as after any
+change. Checked live on PostgreSQL with `docs/samples/statement_example.csv`:
+7 of 8 categories suggested, the balance changed by exactly the net of the
+file, and a second upload marked all 8 lines as duplicates. 189 server tests
+and 175 Flutter tests pass.

@@ -60,6 +60,12 @@ import 'package:cash_compass/features/stipend/data/repositories/stipend_reposito
 import 'package:cash_compass/features/stipend/domain/repositories/stipend_repository.dart';
 import 'package:cash_compass/features/stipend/domain/usecases/get_stipend_allowance.dart';
 import 'package:cash_compass/features/stipend/presentation/bloc/stipend_bloc.dart';
+import 'package:cash_compass/features/statement_import/data/datasources/statement_import_remote_data_source.dart';
+import 'package:cash_compass/features/statement_import/data/repositories/statement_import_repository_impl.dart';
+import 'package:cash_compass/features/statement_import/domain/repositories/statement_import_repository.dart';
+import 'package:cash_compass/features/statement_import/domain/usecases/confirm_import.dart';
+import 'package:cash_compass/features/statement_import/domain/usecases/preview_statement.dart';
+import 'package:cash_compass/features/statement_import/presentation/bloc/statement_import_bloc.dart';
 import 'package:cash_compass/features/transactions/data/datasources/transactions_remote_data_source.dart';
 import 'package:cash_compass/features/transactions/data/repositories/transactions_repository_impl.dart';
 import 'package:cash_compass/features/transactions/domain/repositories/transactions_repository.dart';
@@ -78,6 +84,7 @@ void initDependencies() {
   _accounts();
   _categories();
   _transactions();
+  _statementImport();
   _budgets();
   _analytics();
   _stipend();
@@ -181,6 +188,21 @@ void _transactions() {
         updateTransaction: sl(),
         deleteTransaction: sl(),
       ),
+    );
+}
+
+void _statementImport() {
+  sl
+    ..registerLazySingleton<StatementImportRemoteDataSource>(
+      () => StatementImportRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<StatementImportRepository>(
+      () => StatementImportRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton(() => PreviewStatement(sl()))
+    ..registerLazySingleton(() => ConfirmImport(sl()))
+    ..registerFactory(
+      () => StatementImportBloc(previewStatement: sl(), confirmImport: sl()),
     );
 }
 

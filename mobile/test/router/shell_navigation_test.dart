@@ -12,6 +12,7 @@ import 'package:cash_compass/features/categories/domain/entities/category.dart';
 import 'package:cash_compass/features/categories/presentation/bloc/categories_bloc.dart';
 import 'package:cash_compass/features/goals/presentation/bloc/goals_bloc.dart';
 import 'package:cash_compass/features/recurring/presentation/bloc/recurring_bloc.dart';
+import 'package:cash_compass/features/statement_import/presentation/bloc/statement_import_bloc.dart';
 import 'package:cash_compass/features/stipend/presentation/bloc/stipend_bloc.dart';
 import 'package:cash_compass/features/transactions/domain/entities/transaction.dart';
 import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
@@ -50,6 +51,10 @@ class MockRecurringBloc extends MockBloc<RecurringEvent, RecurringState>
 
 class MockGoalsBloc extends MockBloc<GoalsEvent, GoalsState>
     implements GoalsBloc {}
+
+class MockStatementImportBloc
+    extends MockBloc<StatementImportEvent, StatementImportState>
+    implements StatementImportBloc {}
 
 const aizada = User(id: 2, email: 'aizada@cashcompass.app', name: 'Aizada');
 
@@ -147,6 +152,12 @@ void main() {
       return bloc;
     });
 
+    sl.registerFactory<StatementImportBloc>(() {
+      final bloc = MockStatementImportBloc();
+      when(() => bloc.state).thenReturn(const StatementImportState());
+      return bloc;
+    });
+
     router = createRouter(authBloc);
   });
 
@@ -193,6 +204,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('New transaction'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+  });
+
+  testWidgets('History opens the statement import without the bottom bar', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Import statement'));
+    await tester.pumpAndSettle();
+
+    expect(router.state.matchedLocation, AppRoutes.statementImport);
+    expect(find.text('Choose CSV file'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
   });
 

@@ -14,9 +14,12 @@ import 'package:cash_compass/features/recurring/presentation/bloc/recurring_bloc
 import 'package:cash_compass/features/recurring/presentation/pages/recurring_form_screen.dart';
 import 'package:cash_compass/features/recurring/presentation/pages/recurring_screen.dart';
 import 'package:cash_compass/features/shell/presentation/main_shell.dart';
+import 'package:cash_compass/features/statement_import/presentation/bloc/statement_import_bloc.dart';
+import 'package:cash_compass/features/statement_import/presentation/pages/statement_import_screen.dart';
 import 'package:cash_compass/features/transactions/presentation/bloc/transactions_bloc.dart';
 import 'package:cash_compass/features/transactions/presentation/pages/transaction_form_screen.dart';
 import 'package:cash_compass/features/transactions/presentation/pages/transactions_screen.dart';
+import 'package:cash_compass/injection_container.dart';
 import 'package:cash_compass/router/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -69,7 +72,10 @@ GoRouter createRouter(AuthBloc authBloc) {
               GoRoute(
                 path: AppRoutes.history,
                 builder: (context, state) => const TransactionsScreen(),
-                routes: [_transactionRoute()],
+                routes: [
+                  _transactionRoute(),
+                  GoRoute(path: 'import', builder: _statementImport),
+                ],
               ),
             ],
           ),
@@ -138,6 +144,20 @@ Widget _transactionForm(BuildContext context, GoRouterState state) {
     accounts: accounts,
     categories: context.read<CategoriesBloc>().state.categories,
     transaction: transaction,
+  );
+}
+
+Widget _statementImport(BuildContext context, GoRouterState state) {
+  final accounts = context.read<AccountsBloc>().state.accounts;
+  if (accounts.isEmpty) {
+    return const _NotFoundScreen('Add an account first');
+  }
+  return BlocProvider(
+    create: (_) => sl<StatementImportBloc>(),
+    child: StatementImportScreen(
+      accounts: accounts,
+      categories: context.read<CategoriesBloc>().state.categories,
+    ),
   );
 }
 

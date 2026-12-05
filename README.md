@@ -48,6 +48,10 @@ clear spending analytics, and one simple answer every morning:
   of the last 3 months.
 - **What-if simulator** — "spend 30% less on Food" → money per month and per year, and how many
   months sooner a goal is reached. Calculated on the phone, instantly.
+- **Bank statement import** — upload a CSV statement from the bank app, see every line before
+  anything is saved: categories are suggested (from your own past choices, then by keywords such as
+  Glovo → Food), lines that are already in the history are marked as duplicates and left unchecked.
+  Try it with [docs/samples/statement_example.csv](docs/samples/statement_example.csv).
 - **Unusual spending detector** — finds a purchase far above what is usual for its category
   (median + 3·MAD, robust to old outliers) and categories whose month is 1.5× the usual one.
 
@@ -151,6 +155,7 @@ Users only see their own data.
 | Analytics | `GET /analytics/month?month=2026-11` (also returns unusual spending) |
 | Stipend | `GET /stipend/allowance` |
 | Regular payments | `GET /recurring` (with monthly/yearly totals), `POST`, `PUT /recurring/{id}`, `DELETE /recurring/{id}` |
+| Statement import | `POST /import/preview` (multipart: `account_id`, `file`; saves nothing), `POST /import/confirm` |
 | Goals | `GET /goals` (with saving pace and forecasts), `POST`, `PUT /goals/{id}`, `DELETE /goals/{id}` |
 
 Full interactive docs: https://cash-compass-api.onrender.com/docs
@@ -193,11 +198,11 @@ for the last three months. Today is left empty, so a purchase can be added live 
 
 ```
 cd server
-.venv\Scripts\python.exe -m pytest      # 127 tests
+.venv\Scripts\python.exe -m pytest      # 189 tests
 
 cd mobile
 flutter analyze
-flutter test                            # 59 tests
+flutter test                            # 175 tests
 ```
 
 Both run automatically in GitHub Actions on every push and pull request.

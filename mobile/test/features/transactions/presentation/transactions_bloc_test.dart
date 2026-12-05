@@ -108,6 +108,24 @@ void main() {
   );
 
   blocTest<TransactionsBloc, TransactionsState>(
+    'TransactionsImported reloads and tells the other Blocs about it',
+    build: () {
+      when(() => getTransactions(any()))
+          .thenAnswer((_) async => Right([lunch]));
+      return buildBloc();
+    },
+    seed: () => const TransactionsState(status: TransactionsStatus.success),
+    act: (bloc) => bloc.add(const TransactionsImported()),
+    expect: () => [
+      TransactionsState(
+        status: TransactionsStatus.success,
+        transactions: [lunch],
+        changeCount: 1,
+      ),
+    ],
+  );
+
+  blocTest<TransactionsBloc, TransactionsState>(
     'a failed TransactionAdded shows the message and does not count a change',
     build: () {
       when(() => addTransaction(any())).thenAnswer(
