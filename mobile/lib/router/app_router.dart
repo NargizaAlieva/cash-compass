@@ -130,8 +130,12 @@ Widget _transactionForm(BuildContext context, GoRouterState state) {
   if (id != null && transaction == null) {
     return const _NotFoundScreen('This transaction was not found');
   }
+  final accounts = context.read<AccountsBloc>().state.accounts;
+  if (accounts.isEmpty) {
+    return const _NotFoundScreen('Add an account first');
+  }
   return TransactionFormScreen(
-    accounts: context.read<AccountsBloc>().state.accounts,
+    accounts: accounts,
     categories: context.read<CategoriesBloc>().state.categories,
     transaction: transaction,
   );
@@ -150,8 +154,12 @@ Widget _recurringForm(BuildContext context, GoRouterState state) {
   if (id != null && payment == null) {
     return const _NotFoundScreen('This regular payment was not found');
   }
+  final accounts = context.read<AccountsBloc>().state.accounts;
+  if (accounts.isEmpty) {
+    return const _NotFoundScreen('Add an account first');
+  }
   return RecurringFormScreen(
-    accounts: context.read<AccountsBloc>().state.accounts,
+    accounts: accounts,
     categories: context.read<CategoriesBloc>().state.categories,
     payment: payment,
   );
